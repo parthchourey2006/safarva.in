@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { format } from 'date-fns';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 import { WhatsAppButton } from '../components/WhatsAppButton';
@@ -9,8 +10,11 @@ import { Label } from '../components/ui/label';
 import { Textarea } from '../components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
-import { Calendar, Users, MapPin, IndianRupee, Send } from 'lucide-react';
+import { Popover, PopoverContent, PopoverTrigger } from '../components/ui/popover';
+import { Calendar } from '../components/ui/calendar';
+import { Calendar as CalendarIcon, Users, MapPin, Send } from 'lucide-react';
 import { toast } from 'sonner';
+import { cn } from '../lib/utils';
 
 const PlanTrip = () => {
   const navigate = useNavigate();
@@ -18,7 +22,7 @@ const PlanTrip = () => {
     fullName: '',
     phone: '',
     destination: '',
-    travelDates: '',
+    travelDates: null,
     travellers: '',
     budget: '',
     tripType: '',
@@ -36,12 +40,18 @@ const PlanTrip = () => {
       return;
     }
 
+    // Format dates for storage
+    const formattedDates = formData.travelDates?.from
+      ? `${format(formData.travelDates.from, 'dd MMM yyyy')}${formData.travelDates.to ? ` to ${format(formData.travelDates.to, 'dd MMM yyyy')}` : ''}`
+      : '';
+
     // Store in localStorage for demo
     const existingLeads = JSON.parse(localStorage.getItem('tripLeads') || '[]');
     existingLeads.push({
       ...formData,
+      travelDates: formattedDates,
       id: Date.now(),
-      submittedOn: new Date().toISOString(),
+      submittedOn: new Date().toISOString().split('T')[0],
       status: 'Pending'
     });
     localStorage.setItem('tripLeads', JSON.stringify(existingLeads));
@@ -53,7 +63,7 @@ const PlanTrip = () => {
       fullName: '',
       phone: '',
       destination: '',
-      travelDates: '',
+      travelDates: null,
       travellers: '',
       budget: '',
       tripType: '',
@@ -67,8 +77,20 @@ const PlanTrip = () => {
   };
 
   const handleChange = (field, value) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+    setFormData(prev => {
+      const newData = { ...prev, [field]: value };
+      
+      // Reset trip type if travellers changes and it's not 2
+      if (field === 'travellers' && value !== '2' && prev.tripType === 'Honeymoon') {
+        newData.tripType = '';
+      }
+      
+      return newData;
+    });
   };
+
+  // Check if honeymoon option should be available
+  const showHoneymoonOption = formData.travellers === '2';
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -80,7 +102,7 @@ const PlanTrip = () => {
           {/* Header */}
           <div className="text-center mb-12">
             <h1 className="text-4xl font-bold text-gray-900 mb-4">
-              Plan Your Dream Trip
+              Start Your Journey
             </h1>
             <p className="text-lg text-gray-600">
               Fill in your details and we'll create a customized package just for you
@@ -137,7 +159,7 @@ const PlanTrip = () => {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label htmlFor="destination">Destination *</Label>
-                      <Select onValueChange={(value) => handleChange('destination', value)}>
+                      <Select onValueChange={(value) => handleChange('destination', value)} value={formData.destination}>
                         <SelectTrigger>
                           <SelectValue placeholder="Select destination" />
                         </SelectTrigger>
@@ -154,14 +176,42 @@ const PlanTrip = () => {
                       </Select>
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="travelDates">Travel Dates</Label>
-                      <Input
-                        id="travelDates"
-                        type="text"
-                        placeholder="e.g., 15 May - 18 May 2025"
-                        value={formData.travelDates}
-                        onChange={(e) => handleChange('travelDates', e.target.value)}
-                      />
+                      <Label>Travel Dates</Label>
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <Button
+                            variant="outline"
+                            className={cn(
+                              "w-full justify-start text-left font-normal",
+                              !formData.travelDates && "text-muted-foreground"
+                            )}
+                          >
+                            <CalendarIcon className="mr-2 h-4 w-4" />
+                            {formData.travelDates?.from ? (
+                              formData.travelDates.to ? (
+                                <>
+                                  {format(formData.travelDates.from, "LLL dd, y")} -{" "}
+                                  {format(formData.travelDates.to, "LLL dd, y")}
+                                </>
+                              ) : (
+                                format(formData.travelDates.from, "LLL dd, y")
+                              )
+                            ) : (
+                              <span>Pick your travel dates</span>
+                            )}
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0" align="start">
+                          <Calendar
+                            initialFocus
+                            mode="range"
+                            defaultMonth={formData.travelDates?.from}
+                            selected={formData.travelDates}
+                            onSelect={(dates) => handleChange('travelDates', dates)}
+                            numberOfMonths={2}
+                          />
+                        </PopoverContent>
+                      </Popover>
                     </div>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -192,13 +242,13 @@ const PlanTrip = () => {
                 {/* Preferences */}
                 <div className="space-y-4">
                   <h3 className="text-lg font-semibold text-gray-900 flex items-center">
-                    <Calendar className="h-5 w-5 mr-2 text-teal-600" />
+                    <CalendarIcon className="h-5 w-5 mr-2 text-teal-600" />
                     Preferences
                   </h3>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div className="space-y-2">
                       <Label htmlFor="tripType">Trip Type</Label>
-                      <Select onValueChange={(value) => handleChange('tripType', value)}>
+                      <Select onValueChange={(value) => handleChange('tripType', value)} value={formData.tripType}>
                         <SelectTrigger>
                           <SelectValue placeholder="Select type" />
                         </SelectTrigger>
@@ -207,13 +257,15 @@ const PlanTrip = () => {
                           <SelectItem value="Friends">Friends</SelectItem>
                           <SelectItem value="Spiritual">Spiritual</SelectItem>
                           <SelectItem value="Adventure">Adventure</SelectItem>
-                          <SelectItem value="Honeymoon">Honeymoon</SelectItem>
+                          {showHoneymoonOption && (
+                            <SelectItem value="Honeymoon">Honeymoon</SelectItem>
+                          )}
                         </SelectContent>
                       </Select>
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="hotelPreference">Hotel Preference</Label>
-                      <Select onValueChange={(value) => handleChange('hotelPreference', value)}>
+                      <Select onValueChange={(value) => handleChange('hotelPreference', value)} value={formData.hotelPreference}>
                         <SelectTrigger>
                           <SelectValue placeholder="Select hotel" />
                         </SelectTrigger>
@@ -226,7 +278,7 @@ const PlanTrip = () => {
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="transportation">Transportation</Label>
-                      <Select onValueChange={(value) => handleChange('transportation', value)}>
+                      <Select onValueChange={(value) => handleChange('transportation', value)} value={formData.transportation}>
                         <SelectTrigger>
                           <SelectValue placeholder="Select mode" />
                         </SelectTrigger>
@@ -235,6 +287,7 @@ const PlanTrip = () => {
                           <SelectItem value="Train">Train</SelectItem>
                           <SelectItem value="Flight">Flight</SelectItem>
                           <SelectItem value="Cab">Cab</SelectItem>
+                          <SelectItem value="Mixed">Mixed</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>

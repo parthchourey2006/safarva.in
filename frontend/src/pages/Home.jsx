@@ -261,7 +261,7 @@ const Home = () => {
             onClick={() => navigate('/plan-trip')}
             className="bg-white text-teal-600 hover:bg-gray-100 shadow-lg hover:shadow-xl transition-all duration-300"
           >
-            Plan My Trip Now
+            Start Your Journey
             <ArrowRight className="ml-2 h-5 w-5" />
           </Button>
         </div>

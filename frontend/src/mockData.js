@@ -82,64 +82,7 @@ export const destinations = [
   }
 ];
 
-export const adminLeads = [
-  {
-    id: 1,
-    name: "Rajesh Kumar",
-    phone: "+91 9876543210",
-    destination: "Kedarnath",
-    travelDates: "2025-05-15 to 2025-05-18",
-    travellers: 4,
-    budget: "₹32,000",
-    tripType: "Spiritual",
-    hotelPreference: "Standard",
-    transportation: "Train + Cab",
-    status: "Contacted",
-    submittedOn: "2025-01-28"
-  },
-  {
-    id: 2,
-    name: "Priya Sharma",
-    phone: "+91 9988776655",
-    destination: "Varanasi",
-    travelDates: "2025-02-10 to 2025-02-12",
-    travellers: 2,
-    budget: "₹10,000",
-    tripType: "Spiritual",
-    hotelPreference: "Budget",
-    transportation: "Flight",
-    status: "Pending",
-    submittedOn: "2025-01-29"
-  },
-  {
-    id: 3,
-    name: "Amit Patel",
-    phone: "+91 9123456789",
-    destination: "Tirupati",
-    travelDates: "2025-03-05 to 2025-03-07",
-    travellers: 6,
-    budget: "₹36,000",
-    tripType: "Family",
-    hotelPreference: "Luxury",
-    transportation: "Bus",
-    status: "Booked",
-    submittedOn: "2025-01-27"
-  },
-  {
-    id: 4,
-    name: "Sneha Reddy",
-    phone: "+91 9876012345",
-    destination: "Ayodhya",
-    travelDates: "2025-04-20 to 2025-04-23",
-    travellers: 3,
-    budget: "₹20,000",
-    tripType: "Spiritual",
-    hotelPreference: "Standard",
-    transportation: "Train",
-    status: "Pending",
-    submittedOn: "2025-01-30"
-  }
-];
+export const adminLeads = [];
 
 export const testimonials = [
   {
