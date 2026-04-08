@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, CheckCircle, Shield, Users, Clock, MapPin, IndianRupee } from 'lucide-react';
 import { Button } from '../components/ui/button';
@@ -7,10 +7,22 @@ import { Badge } from '../components/ui/badge';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 import { WhatsAppButton } from '../components/WhatsAppButton';
-import { packages, destinations } from '../mockData';
+import { packages as defaultPackages, destinations } from '../mockData';
 
 const Home = () => {
   const navigate = useNavigate();
+  const [packages, setPackages] = useState(defaultPackages);
+
+  useEffect(() => {
+    // Load packages from localStorage if available
+    const storedPackages = localStorage.getItem('travelPackages');
+    if (storedPackages) {
+      const parsedPackages = JSON.parse(storedPackages);
+      if (parsedPackages.length > 0) {
+        setPackages(parsedPackages);
+      }
+    }
+  }, []);
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -24,11 +36,8 @@ const Home = () => {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div className="space-y-8">
               <div className="space-y-4">
-                <Badge className="bg-teal-100 text-teal-700 hover:bg-teal-200">
-                  Trusted by 10,000+ Travelers
-                </Badge>
                 <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900 leading-tight">
-                  Plan Your Budget & Spiritual Trip{' '}
+                  Plan Your Budget Trip{' '}
                   <span className="bg-gradient-to-r from-teal-600 to-blue-600 bg-clip-text text-transparent">
                     Easily
                   </span>
@@ -98,7 +107,7 @@ const Home = () => {
               </div>
               <div>
                 <h3 className="font-semibold text-gray-900 mb-2">Expert Support</h3>
-                <p className="text-gray-600 text-sm">24/7 assistance from our travel experts for a hassle-free experience</p>
+                <p className="text-gray-600 text-sm">Assistance from our travel experts for a hassle-free experience</p>
               </div>
             </div>
             <div className="flex items-start space-x-4">
@@ -119,7 +128,7 @@ const Home = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-16">
             <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">
-              Why Choose SpiritJourney?
+              Why Choose TravelInd?
             </h2>
             <p className="text-lg text-gray-600">
               We specialize in creating memorable spiritual and budget-friendly travel experiences across India

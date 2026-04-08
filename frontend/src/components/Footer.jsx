@@ -9,8 +9,12 @@ export const Footer = () => {
           {/* Company Info */}
           <div className="space-y-4">
             <div className="flex items-center space-x-2">
-              <Mountain className="h-8 w-8 text-teal-400" />
-              <span className="text-xl font-bold">SpiritJourney</span>
+              <img 
+                src="https://customer-assets.emergentagent.com/job_sacred-journeys-in/artifacts/3dalmp3l_Screenshot%202026-04-08%20020001.png" 
+                alt="TravelInd Logo" 
+                className="h-10 w-auto"
+              />
+              <span className="text-xl font-bold">TravelInd.in</span>
             </div>
             <p className="text-gray-400 text-sm">
               Your trusted partner for budget-friendly spiritual and adventure tours across India.
@@ -71,7 +75,7 @@ export const Footer = () => {
         </div>
 
         <div className="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400 text-sm">
-          <p>&copy; 2025 SpiritJourney. All rights reserved.</p>
+          <p>&copy; 2025 TravelInd.in. All rights reserved.</p>
         </div>
       </div>
     </footer>

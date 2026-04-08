@@ -4,35 +4,95 @@ import { Footer } from '../components/Footer';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
+import { Textarea } from '../components/ui/textarea';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/ui/table';
 import { Badge } from '../components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
-import { Lock, BarChart3, Users, TrendingUp, Filter } from 'lucide-react';
-import { adminLeads } from '../mockData';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '../components/ui/dialog';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
+import { Lock, BarChart3, Users, TrendingUp, Filter, Plus, Trash2, Edit, Package } from 'lucide-react';
 import { toast } from 'sonner';
 
 const Admin = () => {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [credentials, setCredentials] = useState({ username: '', password: '' });
   const [leads, setLeads] = useState([]);
+  const [packages, setPackages] = useState([]);
   const [filterStatus, setFilterStatus] = useState('All');
+  const [isAddPackageOpen, setIsAddPackageOpen] = useState(false);
+  const [newPackage, setNewPackage] = useState({
+    name: '',
+    destination: '',
+    price: '',
+    duration: '',
+    image: '',
+    description: '',
+    includes: ''
+  });
 
   useEffect(() => {
-    // Load leads from localStorage and merge with mock data
-    const storedLeads = JSON.parse(localStorage.getItem('tripLeads') || '[]');
-    setLeads([...adminLeads, ...storedLeads]);
+    if (isLoggedIn) {
+      // Load leads from localStorage
+      const storedLeads = JSON.parse(localStorage.getItem('tripLeads') || '[]');
+      setLeads(storedLeads);
+      
+      // Load packages from localStorage
+      const storedPackages = JSON.parse(localStorage.getItem('travelPackages') || '[]');
+      setPackages(storedPackages);
+    }
   }, [isLoggedIn]);
 
   const handleLogin = (e) => {
     e.preventDefault();
-    // Simple demo login - frontend only
     if (credentials.username === 'admin' && credentials.password === 'admin123') {
       setIsLoggedIn(true);
       toast.success('Login successful!');
     } else {
       toast.error('Invalid credentials. Use admin/admin123');
     }
+  };
+
+  const handleAddPackage = () => {
+    if (!newPackage.name || !newPackage.destination || !newPackage.price) {
+      toast.error('Please fill in all required fields');
+      return;
+    }
+
+    const packageToAdd = {
+      id: Date.now(),
+      name: newPackage.name,
+      destination: newPackage.destination,
+      price: parseInt(newPackage.price),
+      duration: newPackage.duration,
+      image: newPackage.image || 'https://images.pexels.com/photos/36464464/pexels-photo-36464464.jpeg',
+      description: newPackage.description,
+      includes: newPackage.includes.split(',').map(item => item.trim()).filter(item => item)
+    };
+
+    const updatedPackages = [...packages, packageToAdd];
+    setPackages(updatedPackages);
+    localStorage.setItem('travelPackages', JSON.stringify(updatedPackages));
+
+    // Reset form
+    setNewPackage({
+      name: '',
+      destination: '',
+      price: '',
+      duration: '',
+      image: '',
+      description: '',
+      includes: ''
+    });
+    setIsAddPackageOpen(false);
+    toast.success('Package added successfully!');
+  };
+
+  const handleDeletePackage = (id) => {
+    const updatedPackages = packages.filter(pkg => pkg.id !== id);
+    setPackages(updatedPackages);
+    localStorage.setItem('travelPackages', JSON.stringify(updatedPackages));
+    toast.success('Package deleted successfully!');
   };
 
   const filteredLeads = filterStatus === 'All' 
@@ -113,7 +173,7 @@ const Admin = () => {
           <div className="flex justify-between items-center mb-8">
             <div>
               <h1 className="text-3xl font-bold text-gray-900">Admin Dashboard</h1>
-              <p className="text-gray-600 mt-1">Manage your trip inquiries and leads</p>
+              <p className="text-gray-600 mt-1">Manage your trip inquiries and packages</p>
             </div>
             <Button
               variant="outline"
@@ -174,85 +234,258 @@ const Admin = () => {
               <CardContent className="pt-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm text-gray-600 mb-1">Booked</p>
-                    <p className="text-3xl font-bold text-green-600">{stats.booked}</p>
+                    <p className="text-sm text-gray-600 mb-1">Total Packages</p>
+                    <p className="text-3xl font-bold text-green-600">{packages.length}</p>
                   </div>
                   <div className="bg-green-100 p-3 rounded-lg">
-                    <BarChart3 className="h-6 w-6 text-green-600" />
+                    <Package className="h-6 w-6 text-green-600" />
                   </div>
                 </div>
               </CardContent>
             </Card>
           </div>
 
-          {/* Filters */}
-          <Card className="mb-6 border-none shadow-md">
-            <CardContent className="pt-6">
-              <div className="flex items-center space-x-4">
-                <Filter className="h-5 w-5 text-gray-500" />
-                <Label>Filter by Status:</Label>
-                <Select value={filterStatus} onValueChange={setFilterStatus}>
-                  <SelectTrigger className="w-48">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="All">All</SelectItem>
-                    <SelectItem value="Pending">Pending</SelectItem>
-                    <SelectItem value="Contacted">Contacted</SelectItem>
-                    <SelectItem value="Booked">Booked</SelectItem>
-                    <SelectItem value="Cancelled">Cancelled</SelectItem>
-                  </SelectContent>
-                </Select>
-                <span className="text-sm text-gray-600">
-                  Showing {filteredLeads.length} of {leads.length} leads
-                </span>
-              </div>
-            </CardContent>
-          </Card>
+          {/* Tabs for Leads and Packages */}
+          <Tabs defaultValue="leads" className="space-y-6">
+            <TabsList>
+              <TabsTrigger value="leads">Customer Inquiries</TabsTrigger>
+              <TabsTrigger value="packages">Manage Packages</TabsTrigger>
+            </TabsList>
 
-          {/* Leads Table */}
-          <Card className="border-none shadow-lg">
-            <CardHeader>
-              <CardTitle>Customer Inquiries</CardTitle>
-              <CardDescription>All trip planning requests from customers</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Name</TableHead>
-                      <TableHead>Phone</TableHead>
-                      <TableHead>Destination</TableHead>
-                      <TableHead>Travellers</TableHead>
-                      <TableHead>Budget</TableHead>
-                      <TableHead>Trip Type</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead>Submitted On</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {filteredLeads.map((lead) => (
-                      <TableRow key={lead.id}>
-                        <TableCell className="font-medium">{lead.name}</TableCell>
-                        <TableCell>{lead.phone}</TableCell>
-                        <TableCell>{lead.destination}</TableCell>
-                        <TableCell>{lead.travellers}</TableCell>
-                        <TableCell>{lead.budget}</TableCell>
-                        <TableCell>{lead.tripType}</TableCell>
-                        <TableCell>
-                          <Badge className={getStatusColor(lead.status)}>
-                            {lead.status}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="text-sm text-gray-600">{lead.submittedOn}</TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+            {/* Leads Tab */}
+            <TabsContent value="leads" className="space-y-6">
+              {/* Filters */}
+              <Card className="border-none shadow-md">
+                <CardContent className="pt-6">
+                  <div className="flex items-center space-x-4">
+                    <Filter className="h-5 w-5 text-gray-500" />
+                    <Label>Filter by Status:</Label>
+                    <Select value={filterStatus} onValueChange={setFilterStatus}>
+                      <SelectTrigger className="w-48">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="All">All</SelectItem>
+                        <SelectItem value="Pending">Pending</SelectItem>
+                        <SelectItem value="Contacted">Contacted</SelectItem>
+                        <SelectItem value="Booked">Booked</SelectItem>
+                        <SelectItem value="Cancelled">Cancelled</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <span className="text-sm text-gray-600">
+                      Showing {filteredLeads.length} of {leads.length} leads
+                    </span>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Leads Table */}
+              <Card className="border-none shadow-lg">
+                <CardHeader>
+                  <CardTitle>Customer Inquiries</CardTitle>
+                  <CardDescription>All trip planning requests from customers</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="overflow-x-auto">
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Name</TableHead>
+                          <TableHead>Phone</TableHead>
+                          <TableHead>Destination</TableHead>
+                          <TableHead>Travellers</TableHead>
+                          <TableHead>Budget</TableHead>
+                          <TableHead>Trip Type</TableHead>
+                          <TableHead>Status</TableHead>
+                          <TableHead>Submitted On</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {filteredLeads.length === 0 ? (
+                          <TableRow>
+                            <TableCell colSpan={8} className="text-center text-gray-500 py-8">
+                              No inquiries found
+                            </TableCell>
+                          </TableRow>
+                        ) : (
+                          filteredLeads.map((lead) => (
+                            <TableRow key={lead.id}>
+                              <TableCell className="font-medium">{lead.fullName}</TableCell>
+                              <TableCell>{lead.phone}</TableCell>
+                              <TableCell>{lead.destination}</TableCell>
+                              <TableCell>{lead.travellers}</TableCell>
+                              <TableCell>{lead.budget}</TableCell>
+                              <TableCell>{lead.tripType}</TableCell>
+                              <TableCell>
+                                <Badge className={getStatusColor(lead.status)}>
+                                  {lead.status}
+                                </Badge>
+                              </TableCell>
+                              <TableCell className="text-sm text-gray-600">{lead.submittedOn}</TableCell>
+                            </TableRow>
+                          ))
+                        )}
+                      </TableBody>
+                    </Table>
+                  </div>
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {/* Packages Tab */}
+            <TabsContent value="packages" className="space-y-6">
+              <div className="flex justify-between items-center">
+                <div>
+                  <h3 className="text-xl font-semibold text-gray-900">Travel Packages</h3>
+                  <p className="text-gray-600 text-sm">Add or remove travel packages</p>
+                </div>
+                <Dialog open={isAddPackageOpen} onOpenChange={setIsAddPackageOpen}>
+                  <DialogTrigger asChild>
+                    <Button className="bg-teal-600 hover:bg-teal-700">
+                      <Plus className="h-4 w-4 mr-2" />
+                      Add Package
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+                    <DialogHeader>
+                      <DialogTitle>Add New Package</DialogTitle>
+                      <DialogDescription>
+                        Fill in the details to create a new travel package
+                      </DialogDescription>
+                    </DialogHeader>
+                    <div className="grid gap-4 py-4">
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <Label htmlFor="packageName">Package Name *</Label>
+                          <Input
+                            id="packageName"
+                            placeholder="e.g., Kedarnath Spiritual Journey"
+                            value={newPackage.name}
+                            onChange={(e) => setNewPackage(prev => ({ ...prev, name: e.target.value }))}
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="destination">Destination *</Label>
+                          <Input
+                            id="destination"
+                            placeholder="e.g., Kedarnath"
+                            value={newPackage.destination}
+                            onChange={(e) => setNewPackage(prev => ({ ...prev, destination: e.target.value }))}
+                          />
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <Label htmlFor="price">Price (₹) *</Label>
+                          <Input
+                            id="price"
+                            type="number"
+                            placeholder="e.g., 7999"
+                            value={newPackage.price}
+                            onChange={(e) => setNewPackage(prev => ({ ...prev, price: e.target.value }))}
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="duration">Duration</Label>
+                          <Input
+                            id="duration"
+                            placeholder="e.g., 3 Days / 2 Nights"
+                            value={newPackage.duration}
+                            onChange={(e) => setNewPackage(prev => ({ ...prev, duration: e.target.value }))}
+                          />
+                        </div>
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="image">Image URL</Label>
+                        <Input
+                          id="image"
+                          placeholder="https://example.com/image.jpg"
+                          value={newPackage.image}
+                          onChange={(e) => setNewPackage(prev => ({ ...prev, image: e.target.value }))}
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="description">Description</Label>
+                        <Textarea
+                          id="description"
+                          placeholder="Describe the package..."
+                          rows={3}
+                          value={newPackage.description}
+                          onChange={(e) => setNewPackage(prev => ({ ...prev, description: e.target.value }))}
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="includes">Includes (comma-separated)</Label>
+                        <Input
+                          id="includes"
+                          placeholder="e.g., Accommodation, Transportation, Guide"
+                          value={newPackage.includes}
+                          onChange={(e) => setNewPackage(prev => ({ ...prev, includes: e.target.value }))}
+                        />
+                      </div>
+                    </div>
+                    <DialogFooter>
+                      <Button variant="outline" onClick={() => setIsAddPackageOpen(false)}>
+                        Cancel
+                      </Button>
+                      <Button onClick={handleAddPackage} className="bg-teal-600 hover:bg-teal-700">
+                        Add Package
+                      </Button>
+                    </DialogFooter>
+                  </DialogContent>
+                </Dialog>
               </div>
-            </CardContent>
-          </Card>
+
+              {/* Packages Grid */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {packages.length === 0 ? (
+                  <Card className="col-span-full border-none shadow-md">
+                    <CardContent className="py-12 text-center text-gray-500">
+                      <Package className="h-12 w-12 mx-auto mb-4 text-gray-400" />
+                      <p>No packages added yet. Click "Add Package" to create one.</p>
+                    </CardContent>
+                  </Card>
+                ) : (
+                  packages.map((pkg) => (
+                    <Card key={pkg.id} className="border-none shadow-md hover:shadow-lg transition-shadow">
+                      <div className="relative h-48">
+                        <img
+                          src={pkg.image}
+                          alt={pkg.name}
+                          className="w-full h-full object-cover rounded-t-lg"
+                        />
+                        <Badge className="absolute top-4 right-4 bg-white text-teal-600 hover:bg-white">
+                          {pkg.duration}
+                        </Badge>
+                      </div>
+                      <CardHeader>
+                        <CardTitle className="text-lg">{pkg.name}</CardTitle>
+                        <CardDescription>{pkg.description}</CardDescription>
+                      </CardHeader>
+                      <CardContent className="space-y-4">
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm text-gray-600">Destination:</span>
+                          <span className="font-medium">{pkg.destination}</span>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm text-gray-600">Price:</span>
+                          <span className="text-xl font-bold text-teal-600">₹{pkg.price.toLocaleString()}</span>
+                        </div>
+                        <Button
+                          variant="destructive"
+                          className="w-full"
+                          onClick={() => handleDeletePackage(pkg.id)}
+                        >
+                          <Trash2 className="h-4 w-4 mr-2" />
+                          Delete Package
+                        </Button>
+                      </CardContent>
+                    </Card>
+                  ))
+                )}
+              </div>
+            </TabsContent>
+          </Tabs>
         </div>
       </div>
 

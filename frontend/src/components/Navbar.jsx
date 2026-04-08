@@ -13,9 +13,13 @@ export const Navbar = () => {
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
           <Link to="/" className="flex items-center space-x-2 group">
-            <Mountain className="h-8 w-8 text-teal-600 group-hover:text-teal-700 transition-colors" />
+            <img 
+              src="https://customer-assets.emergentagent.com/job_sacred-journeys-in/artifacts/3dalmp3l_Screenshot%202026-04-08%20020001.png" 
+              alt="TravelInd Logo" 
+              className="h-10 w-auto"
+            />
             <span className="text-xl font-bold bg-gradient-to-r from-teal-600 to-blue-600 bg-clip-text text-transparent">
-              SpiritJourney
+              TravelInd.in
             </span>
           </Link>
 
