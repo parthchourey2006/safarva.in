@@ -11,7 +11,7 @@ import { Badge } from '../components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '../components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
-import { Lock, BarChart3, Users, TrendingUp, Filter, Plus, Trash2, Edit, Package } from 'lucide-react';
+import { Lock, BarChart3, Users, TrendingUp, Filter, Plus, Trash2, Edit, Package, Settings as SettingsIcon, MessageSquare, Star } from 'lucide-react';
 import { toast } from 'sonner';
 
 const Admin = () => {
@@ -19,8 +19,16 @@ const Admin = () => {
   const [credentials, setCredentials] = useState({ username: '', password: '' });
   const [leads, setLeads] = useState([]);
   const [packages, setPackages] = useState([]);
+  const [feedbacks, setFeedbacks] = useState([]);
   const [filterStatus, setFilterStatus] = useState('All');
   const [isAddPackageOpen, setIsAddPackageOpen] = useState(false);
+  const [settings, setSettings] = useState({
+    phone: '+91 98765 43210',
+    email: 'info@travelind.in',
+    location: 'New Delhi, India',
+    popularDestinations: ['Kedarnath', 'Varanasi', 'Tirupati', 'Ayodhya']
+  });
+  const [newPopularDest, setNewPopularDest] = useState('');
   const [newPackage, setNewPackage] = useState({
     name: '',
     destination: '',
@@ -40,6 +48,16 @@ const Admin = () => {
       // Load packages from localStorage
       const storedPackages = JSON.parse(localStorage.getItem('travelPackages') || '[]');
       setPackages(storedPackages);
+
+      // Load feedback from localStorage
+      const storedFeedback = JSON.parse(localStorage.getItem('customerFeedback') || '[]');
+      setFeedbacks(storedFeedback);
+
+      // Load settings from localStorage
+      const storedSettings = localStorage.getItem('siteSettings');
+      if (storedSettings) {
+        setSettings(JSON.parse(storedSettings));
+      }
     }
   }, [isLoggedIn]);
 
@@ -93,6 +111,30 @@ const Admin = () => {
     setPackages(updatedPackages);
     localStorage.setItem('travelPackages', JSON.stringify(updatedPackages));
     toast.success('Package deleted successfully!');
+  };
+
+  const handleSaveSettings = () => {
+    localStorage.setItem('siteSettings', JSON.stringify(settings));
+    toast.success('Settings saved successfully!');
+  };
+
+  const handleAddPopularDestination = () => {
+    if (newPopularDest.trim() && !settings.popularDestinations.includes(newPopularDest.trim())) {
+      const updated = {
+        ...settings,
+        popularDestinations: [...settings.popularDestinations, newPopularDest.trim()]
+      };
+      setSettings(updated);
+      setNewPopularDest('');
+    }
+  };
+
+  const handleRemovePopularDestination = (dest) => {
+    const updated = {
+      ...settings,
+      popularDestinations: settings.popularDestinations.filter(d => d !== dest)
+    };
+    setSettings(updated);
   };
 
   const filteredLeads = filterStatus === 'All' 
@@ -245,11 +287,13 @@ const Admin = () => {
             </Card>
           </div>
 
-          {/* Tabs for Leads and Packages */}
+          {/* Tabs for Leads, Packages, Feedback and Settings */}
           <Tabs defaultValue="leads" className="space-y-6">
             <TabsList>
               <TabsTrigger value="leads">Customer Inquiries</TabsTrigger>
               <TabsTrigger value="packages">Manage Packages</TabsTrigger>
+              <TabsTrigger value="feedback">Customer Feedback</TabsTrigger>
+              <TabsTrigger value="settings">Settings</TabsTrigger>
             </TabsList>
 
             {/* Leads Tab */}
@@ -484,6 +528,149 @@ const Admin = () => {
                   ))
                 )}
               </div>
+            </TabsContent>
+
+            {/* Feedback Tab */}
+            <TabsContent value="feedback" className="space-y-6">
+              <Card className="border-none shadow-lg">
+                <CardHeader>
+                  <CardTitle>Customer Feedback</CardTitle>
+                  <CardDescription>Reviews and feedback from your customers</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {feedbacks.length === 0 ? (
+                    <div className="text-center py-12 text-gray-500">
+                      <MessageSquare className="h-12 w-12 mx-auto mb-4 text-gray-400" />
+                      <p>No feedback received yet</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      {feedbacks.map((feedback) => (
+                        <Card key={feedback.id} className="border shadow-sm">
+                          <CardContent className="pt-6">
+                            <div className="flex justify-between items-start mb-4">
+                              <div>
+                                <h4 className="font-semibold text-lg">{feedback.name}</h4>
+                                <p className="text-sm text-gray-600">{feedback.email}</p>
+                                {feedback.destination && (
+                                  <p className="text-sm text-gray-500 mt-1">
+                                    Visited: {feedback.destination}
+                                  </p>
+                                )}
+                              </div>
+                              <div className="flex items-center space-x-1">
+                                {[...Array(5)].map((_, idx) => (
+                                  <Star
+                                    key={idx}
+                                    className={`h-5 w-5 ${
+                                      idx < feedback.rating
+                                        ? 'fill-yellow-400 text-yellow-400'
+                                        : 'text-gray-300'
+                                    }`}
+                                  />
+                                ))}
+                              </div>
+                            </div>
+                            <p className="text-gray-700">{feedback.feedback}</p>
+                            <p className="text-xs text-gray-500 mt-3">
+                              Submitted on: {feedback.submittedOn}
+                            </p>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {/* Settings Tab */}
+            <TabsContent value="settings" className="space-y-6">
+              <Card className="border-none shadow-lg">
+                <CardHeader>
+                  <CardTitle>Website Settings</CardTitle>
+                  <CardDescription>Manage contact information and popular destinations</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  {/* Contact Information */}
+                  <div className="space-y-4">
+                    <h3 className="text-lg font-semibold flex items-center">
+                      <SettingsIcon className="h-5 w-5 mr-2 text-teal-600" />
+                      Contact Information
+                    </h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="phone">Phone Number</Label>
+                        <Input
+                          id="phone"
+                          value={settings.phone}
+                          onChange={(e) => setSettings(prev => ({ ...prev, phone: e.target.value }))}
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="email">Email Address</Label>
+                        <Input
+                          id="email"
+                          type="email"
+                          value={settings.email}
+                          onChange={(e) => setSettings(prev => ({ ...prev, email: e.target.value }))}
+                        />
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="location">Location</Label>
+                      <Input
+                        id="location"
+                        value={settings.location}
+                        onChange={(e) => setSettings(prev => ({ ...prev, location: e.target.value }))}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Popular Destinations */}
+                  <div className="space-y-4">
+                    <h3 className="text-lg font-semibold">Popular Destinations</h3>
+                    <div className="flex gap-2">
+                      <Input
+                        placeholder="Add destination"
+                        value={newPopularDest}
+                        onChange={(e) => setNewPopularDest(e.target.value)}
+                        onKeyPress={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            handleAddPopularDestination();
+                          }
+                        }}
+                      />
+                      <Button onClick={handleAddPopularDestination} className="bg-teal-600 hover:bg-teal-700">
+                        <Plus className="h-4 w-4 mr-2" />
+                        Add
+                      </Button>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {settings.popularDestinations.map((dest, idx) => (
+                        <Badge key={idx} className="bg-teal-100 text-teal-700 hover:bg-teal-200 px-3 py-1">
+                          {dest}
+                          <button
+                            type="button"
+                            onClick={() => handleRemovePopularDestination(dest)}
+                            className="ml-2 hover:text-teal-900"
+                          >
+                            <Trash2 className="h-3 w-3" />
+                          </button>
+                        </Badge>
+                      ))}
+                    </div>
+                  </div>
+
+                  <Button 
+                    onClick={handleSaveSettings}
+                    className="bg-teal-600 hover:bg-teal-700"
+                  >
+                    Save Settings
+                  </Button>
+                </CardContent>
+              </Card>
             </TabsContent>
           </Tabs>
         </div>

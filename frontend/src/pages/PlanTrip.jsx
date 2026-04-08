@@ -12,16 +12,18 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '.
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
 import { Popover, PopoverContent, PopoverTrigger } from '../components/ui/popover';
 import { Calendar } from '../components/ui/calendar';
-import { Calendar as CalendarIcon, Users, MapPin, Send } from 'lucide-react';
+import { Badge } from '../components/ui/badge';
+import { Calendar as CalendarIcon, Users, MapPin, Send, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '../lib/utils';
 
 const PlanTrip = () => {
   const navigate = useNavigate();
+  const [destinations, setDestinations] = useState([]);
+  const [currentDestination, setCurrentDestination] = useState('');
   const [formData, setFormData] = useState({
     fullName: '',
     phone: '',
-    destination: '',
     travelDates: null,
     travellers: '',
     budget: '',
@@ -31,12 +33,29 @@ const PlanTrip = () => {
     specialRequirements: ''
   });
 
+  const suggestedDestinations = [
+    'Kedarnath', 'Varanasi', 'Tirupati', 'Ayodhya', 'Rishikesh', 
+    'Haridwar', 'Amritsar', 'Goa', 'Manali', 'Shimla', 'Jaipur', 
+    'Udaipur', 'Kerala', 'Ladakh', 'Darjeeling'
+  ];
+
+  const handleAddDestination = () => {
+    if (currentDestination.trim() && !destinations.includes(currentDestination.trim())) {
+      setDestinations([...destinations, currentDestination.trim()]);
+      setCurrentDestination('');
+    }
+  };
+
+  const handleRemoveDestination = (dest) => {
+    setDestinations(destinations.filter(d => d !== dest));
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
     
     // Basic validation
-    if (!formData.fullName || !formData.phone || !formData.destination) {
-      toast.error('Please fill in all required fields');
+    if (!formData.fullName || !formData.phone || destinations.length === 0) {
+      toast.error('Please fill in all required fields and add at least one destination');
       return;
     }
 
@@ -49,6 +68,7 @@ const PlanTrip = () => {
     const existingLeads = JSON.parse(localStorage.getItem('tripLeads') || '[]');
     existingLeads.push({
       ...formData,
+      destinations: destinations.join(', '),
       travelDates: formattedDates,
       id: Date.now(),
       submittedOn: new Date().toISOString().split('T')[0],
@@ -56,13 +76,12 @@ const PlanTrip = () => {
     });
     localStorage.setItem('tripLeads', JSON.stringify(existingLeads));
 
-    toast.success('Thank you! We will contact you soon.');
+    toast.success('Thank you! Our team will contact you soon.');
     
     // Reset form
     setFormData({
       fullName: '',
       phone: '',
-      destination: '',
       travelDates: null,
       travellers: '',
       budget: '',
@@ -71,6 +90,8 @@ const PlanTrip = () => {
       transportation: '',
       specialRequirements: ''
     });
+    setDestinations([]);
+    setCurrentDestination('');
 
     // Navigate to home after 2 seconds
     setTimeout(() => navigate('/'), 2000);
@@ -156,25 +177,54 @@ const PlanTrip = () => {
                     <MapPin className="h-5 w-5 mr-2 text-teal-600" />
                     Trip Details
                   </h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="destination">Destination *</Label>
-                      <Select onValueChange={(value) => handleChange('destination', value)} value={formData.destination}>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select destination" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="Kedarnath">Kedarnath</SelectItem>
-                          <SelectItem value="Varanasi">Varanasi</SelectItem>
-                          <SelectItem value="Tirupati">Tirupati</SelectItem>
-                          <SelectItem value="Ayodhya">Ayodhya</SelectItem>
-                          <SelectItem value="Rishikesh">Rishikesh</SelectItem>
-                          <SelectItem value="Haridwar">Haridwar</SelectItem>
-                          <SelectItem value="Amritsar">Amritsar</SelectItem>
-                          <SelectItem value="Other">Other</SelectItem>
-                        </SelectContent>
-                      </Select>
+                  
+                  {/* Destinations */}
+                  <div className="space-y-2">
+                    <Label htmlFor="destination">Destinations * (Add one or more)</Label>
+                    <div className="flex gap-2">
+                      <Input
+                        id="destination"
+                        placeholder="Type destination or select from suggestions"
+                        value={currentDestination}
+                        onChange={(e) => setCurrentDestination(e.target.value)}
+                        onKeyPress={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            handleAddDestination();
+                          }
+                        }}
+                        list="destination-suggestions"
+                      />
+                      <datalist id="destination-suggestions">
+                        {suggestedDestinations.map((dest, idx) => (
+                          <option key={idx} value={dest} />
+                        ))}
+                      </datalist>
+                      <Button type="button" onClick={handleAddDestination} className="bg-teal-600 hover:bg-teal-700">
+                        Add
+                      </Button>
                     </div>
+                    
+                    {/* Display added destinations */}
+                    {destinations.length > 0 && (
+                      <div className="flex flex-wrap gap-2 mt-3">
+                        {destinations.map((dest, idx) => (
+                          <Badge key={idx} className="bg-teal-100 text-teal-700 hover:bg-teal-200 px-3 py-1">
+                            {dest}
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveDestination(dest)}
+                              className="ml-2 hover:text-teal-900"
+                            >
+                              <X className="h-3 w-3" />
+                            </button>
+                          </Badge>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label>Travel Dates</Label>
                       <Popover>
@@ -213,8 +263,6 @@ const PlanTrip = () => {
                         </PopoverContent>
                       </Popover>
                     </div>
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label htmlFor="travellers">Number of Travellers</Label>
                       <Input
@@ -226,16 +274,17 @@ const PlanTrip = () => {
                         onChange={(e) => handleChange('travellers', e.target.value)}
                       />
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="budget">Budget (₹)</Label>
-                      <Input
-                        id="budget"
-                        type="text"
-                        placeholder="e.g., 25000"
-                        value={formData.budget}
-                        onChange={(e) => handleChange('budget', e.target.value)}
-                      />
-                    </div>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor="budget">Budget (₹)</Label>
+                    <Input
+                      id="budget"
+                      type="text"
+                      placeholder="e.g., 25000"
+                      value={formData.budget}
+                      onChange={(e) => handleChange('budget', e.target.value)}
+                    />
                   </div>
                 </div>
 

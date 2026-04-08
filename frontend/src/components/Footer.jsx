@@ -39,6 +39,7 @@ export const Footer = () => {
               <li><a href="/" className="hover:text-teal-400 transition-colors">Home</a></li>
               <li><a href="/destinations" className="hover:text-teal-400 transition-colors">Destinations</a></li>
               <li><a href="/plan-trip" className="hover:text-teal-400 transition-colors">Plan Your Trip</a></li>
+              <li><a href="/feedback" className="hover:text-teal-400 transition-colors">Share Feedback</a></li>
               <li><a href="#" className="hover:text-teal-400 transition-colors">About Us</a></li>
             </ul>
           </div>

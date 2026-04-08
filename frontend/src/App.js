@@ -5,6 +5,7 @@ import Home from "./pages/Home";
 import PlanTrip from "./pages/PlanTrip";
 import Destinations from "./pages/Destinations";
 import Admin from "./pages/Admin";
+import Feedback from "./pages/Feedback";
 
 function App() {
   return (
@@ -15,6 +16,7 @@ function App() {
           <Route path="/plan-trip" element={<PlanTrip />} />
           <Route path="/destinations" element={<Destinations />} />
           <Route path="/admin" element={<Admin />} />
+          <Route path="/feedback" element={<Feedback />} />
         </Routes>
       </BrowserRouter>
       <Toaster position="top-right" richColors />
