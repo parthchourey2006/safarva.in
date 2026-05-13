@@ -109,14 +109,6 @@ export const Navbar = ({ user }) => {
                 </Button>
               </>
             )}
-
-            <Button 
-              onClick={() => navigate('/admin')}
-              variant="outline"
-              className="border-teal-600 text-teal-600 hover:bg-teal-50"
-            >
-              Admin Portal
-            </Button>
           </div>
 
           {/* Mobile Menu Button */}
@@ -200,17 +192,6 @@ export const Navbar = ({ user }) => {
                   </Button>
                 </>
               )}
-              
-              <Button
-                onClick={() => {
-                  navigate('/admin');
-                  setIsMenuOpen(false);
-                }}
-                variant="outline"
-                className="mx-4 border-teal-600 text-teal-600 hover:bg-teal-50"
-              >
-                Admin Portal
-              </Button>
             </div>
           </div>
         )}
