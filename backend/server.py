@@ -13,6 +13,7 @@ from datetime import datetime, timezone
 # Import auth and user routes
 from routes.auth import router as auth_router
 from routes.user import router as user_router
+from routes.settings import router as settings_router
 
 
 ROOT_DIR = Path(__file__).parent
@@ -73,6 +74,7 @@ async def get_status_checks():
 # Include auth and user routers
 api_router.include_router(auth_router)
 api_router.include_router(user_router)
+api_router.include_router(settings_router)
 
 # Include the router in the main app
 app.include_router(api_router)

@@ -41,25 +41,40 @@ const Admin = () => {
 
   useEffect(() => {
     if (isLoggedIn) {
-      // Load leads from localStorage
-      const storedLeads = JSON.parse(localStorage.getItem('tripLeads') || '[]');
-      setLeads(storedLeads);
-      
-      // Load packages from localStorage
-      const storedPackages = JSON.parse(localStorage.getItem('travelPackages') || '[]');
-      setPackages(storedPackages);
+      loadData();
+    }
+  }, [isLoggedIn]);
 
-      // Load feedback from localStorage
-      const storedFeedback = JSON.parse(localStorage.getItem('customerFeedback') || '[]');
-      setFeedbacks(storedFeedback);
+  const loadData = async () => {
+    // Load leads from localStorage
+    const storedLeads = JSON.parse(localStorage.getItem('tripLeads') || '[]');
+    setLeads(storedLeads);
+    
+    // Load packages from localStorage
+    const storedPackages = JSON.parse(localStorage.getItem('travelPackages') || '[]');
+    setPackages(storedPackages);
 
-      // Load settings from localStorage
+    // Load feedback from localStorage
+    const storedFeedback = JSON.parse(localStorage.getItem('customerFeedback') || '[]');
+    setFeedbacks(storedFeedback);
+
+    // Load settings from backend
+    try {
+      const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+      const response = await fetch(`${BACKEND_URL}/api/settings/`);
+      if (response.ok) {
+        const data = await response.json();
+        setSettings(data);
+      }
+    } catch (error) {
+      console.error('Failed to load settings:', error);
+      // Fallback to localStorage
       const storedSettings = localStorage.getItem('siteSettings');
       if (storedSettings) {
         setSettings(JSON.parse(storedSettings));
       }
     }
-  }, [isLoggedIn]);
+  };
 
   const handleLogin = (e) => {
     e.preventDefault();
@@ -113,9 +128,29 @@ const Admin = () => {
     toast.success('Package deleted successfully!');
   };
 
-  const handleSaveSettings = () => {
-    localStorage.setItem('siteSettings', JSON.stringify(settings));
-    toast.success('Settings saved successfully!');
+  const handleSaveSettings = async () => {
+    try {
+      // Save to backend
+      const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+      const response = await fetch(`${BACKEND_URL}/api/settings/`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(settings)
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to save settings');
+      }
+
+      // Also save to localStorage for backward compatibility
+      localStorage.setItem('siteSettings', JSON.stringify(settings));
+      toast.success('Settings saved successfully!');
+    } catch (error) {
+      console.error('Save settings error:', error);
+      toast.error('Failed to save settings');
+    }
   };
 
   const handleAddPopularDestination = () => {

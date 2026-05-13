@@ -1,7 +1,32 @@
-import React from 'react';
-import { Mail, Phone, MapPin, Mountain, Facebook, Instagram, Twitter } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Mail, Phone, MapPin, Facebook, Instagram, Twitter } from 'lucide-react';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 
 export const Footer = () => {
+  const [settings, setSettings] = useState({
+    phone: '+91 98765 43210',
+    email: 'info@travelind.in',
+    location: 'New Delhi, India',
+    popularDestinations: ['Kedarnath', 'Varanasi', 'Tirupati', 'Ayodhya']
+  });
+
+  useEffect(() => {
+    loadSettings();
+  }, []);
+
+  const loadSettings = async () => {
+    try {
+      const response = await fetch(`${BACKEND_URL}/api/settings/`);
+      if (response.ok) {
+        const data = await response.json();
+        setSettings(data);
+      }
+    } catch (error) {
+      console.error('Failed to load settings:', error);
+    }
+  };
+
   return (
     <footer className="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -48,10 +73,11 @@ export const Footer = () => {
           <div>
             <h3 className="text-lg font-semibold mb-4">Popular Destinations</h3>
             <ul className="space-y-2 text-gray-400 text-sm">
-              <li><a href="#" className="hover:text-teal-400 transition-colors">Kedarnath</a></li>
-              <li><a href="#" className="hover:text-teal-400 transition-colors">Varanasi</a></li>
-              <li><a href="#" className="hover:text-teal-400 transition-colors">Tirupati</a></li>
-              <li><a href="#" className="hover:text-teal-400 transition-colors">Ayodhya</a></li>
+              {settings.popularDestinations.map((dest, idx) => (
+                <li key={idx}>
+                  <a href="#" className="hover:text-teal-400 transition-colors">{dest}</a>
+                </li>
+              ))}
             </ul>
           </div>
 
@@ -61,15 +87,15 @@ export const Footer = () => {
             <ul className="space-y-3 text-gray-400 text-sm">
               <li className="flex items-start space-x-2">
                 <Phone className="h-5 w-5 text-teal-400 flex-shrink-0 mt-0.5" />
-                <span>+91 98765 43210</span>
+                <span>{settings.phone}</span>
               </li>
               <li className="flex items-start space-x-2">
                 <Mail className="h-5 w-5 text-teal-400 flex-shrink-0 mt-0.5" />
-                <span>info@spiritjourney.com</span>
+                <span>{settings.email}</span>
               </li>
               <li className="flex items-start space-x-2">
                 <MapPin className="h-5 w-5 text-teal-400 flex-shrink-0 mt-0.5" />
-                <span>New Delhi, India</span>
+                <span>{settings.location}</span>
               </li>
             </ul>
           </div>
