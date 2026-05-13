@@ -1,16 +1,10 @@
 from fastapi import APIRouter, HTTPException, Depends, Cookie, Header
 from pydantic import BaseModel
 from datetime import datetime, timezone
-from motor.motor_asyncio import AsyncIOMotorClient
 from typing import Optional
-import os
+from database import get_db
 
 router = APIRouter(prefix="/user")
-
-# MongoDB setup
-mongo_url = os.environ['MONGO_URL']
-client = AsyncIOMotorClient(mongo_url)
-db = client[os.environ['DB_NAME']]
 
 # Dependency to get current user
 async def get_current_user_id(
@@ -18,6 +12,8 @@ async def get_current_user_id(
     authorization: str = Header(None)
 ) -> str:
     """Get current user ID from session token"""
+    db = get_db()
+    
     token = session_token
     if not token and authorization:
         token = authorization.replace("Bearer ", "")
@@ -48,6 +44,8 @@ async def get_current_user_id(
 @router.get("/bookings")
 async def get_user_bookings(user_id: str = Depends(get_current_user_id)):
     """Get all bookings for current user"""
+    db = get_db()
+    
     # Get user's trip requests from tripLeads that match their email
     user = await db.users.find_one({"user_id": user_id}, {"_id": 0})
     if not user:
@@ -61,6 +59,8 @@ async def get_user_bookings(user_id: str = Depends(get_current_user_id)):
 @router.get("/wishlist")
 async def get_user_wishlist(user_id: str = Depends(get_current_user_id)):
     """Get user's wishlist"""
+    db = get_db()
+    
     wishlist_items = await db.wishlists.find(
         {"user_id": user_id},
         {"_id": 0}
@@ -78,6 +78,8 @@ async def add_to_wishlist(
     user_id: str = Depends(get_current_user_id)
 ):
     """Add destination to wishlist"""
+    db = get_db()
+    
     wishlist_doc = {
         "user_id": user_id,
         "destination": item.destination,
@@ -103,6 +105,8 @@ async def remove_from_wishlist(
     user_id: str = Depends(get_current_user_id)
 ):
     """Remove destination from wishlist"""
+    db = get_db()
+    
     result = await db.wishlists.delete_one({
         "user_id": user_id,
         "destination": destination

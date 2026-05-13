@@ -1,17 +1,11 @@
-from fastapi import APIRouter, HTTPException, Response, Cookie, Header
+from fastapi import APIRouter, HTTPException, Response, Cookie, Header, Depends
 from pydantic import BaseModel
 from datetime import datetime, timezone, timedelta
-from motor.motor_asyncio import AsyncIOMotorClient
-import os
 import uuid
 import aiohttp
+from database import get_db
 
 router = APIRouter(prefix="/auth")
-
-# MongoDB setup
-mongo_url = os.environ['MONGO_URL']
-client = AsyncIOMotorClient(mongo_url)
-db = client[os.environ['DB_NAME']]
 
 EMERGENT_AUTH_URL = "https://demobackend.emergentagent.com/auth/v1/env/oauth/session-data"
 
@@ -28,6 +22,8 @@ class User(BaseModel):
 async def exchange_session(request: SessionRequest, response: Response):
     """Exchange session_id for session_token and create user session"""
     try:
+        db = get_db()
+        
         # Call Emergent Auth API to get user data
         async with aiohttp.ClientSession() as session:
             headers = {"X-Session-ID": request.session_id}
@@ -101,6 +97,8 @@ async def get_current_user(
     authorization: str = Header(None)
 ):
     """Get current authenticated user"""
+    db = get_db()
+    
     # Try cookie first, then Authorization header
     token = session_token
     if not token and authorization:
@@ -145,6 +143,8 @@ async def logout(
     session_token: str = Cookie(None)
 ):
     """Logout user and delete session"""
+    db = get_db()
+    
     if session_token:
         # Delete session from database
         await db.user_sessions.delete_one({"session_token": session_token})
