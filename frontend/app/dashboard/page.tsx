@@ -31,11 +31,14 @@ export default function DashboardPage() {
 
         const data = await response.json();
         setUser(data.user);
+        setLoading(false);
       } catch (error) {
         console.error('Auth check failed:', error);
-        router.push('/login');
-      } finally {
         setLoading(false);
+        // Redirect to login after a brief moment
+        setTimeout(() => {
+          router.push('/login');
+        }, 100);
       }
     };
 
@@ -57,13 +60,23 @@ export default function DashboardPage() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-teal-600"></div>
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-teal-600 mx-auto mb-4"></div>
+          <p className="text-gray-600">Checking authentication...</p>
+        </div>
       </div>
     );
   }
 
   if (!user) {
-    return null;
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <div className="text-center">
+          <p className="text-gray-600 mb-4">Redirecting to login...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-4 border-teal-600 mx-auto"></div>
+        </div>
+      </div>
+    );
   }
 
   return (
