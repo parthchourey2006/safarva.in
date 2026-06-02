@@ -140,6 +140,15 @@ export default function DashboardPage() {
         {/* Dashboard Sections */}
         <div className="grid md:grid-cols-3 gap-6">
           <Link
+            href="/plan-trip"
+            className="bg-gradient-to-br from-teal-500 to-blue-500 p-6 rounded-xl shadow-lg hover:shadow-2xl transition-all border-2 border-transparent hover:scale-105 text-white"
+          >
+            <div className="text-4xl mb-4">✈️</div>
+            <h3 className="text-xl font-bold mb-2">Plan New Trip</h3>
+            <p className="text-white/90">Start planning your dream vacation</p>
+          </Link>
+
+          <Link
             href="/dashboard/bookings"
             className="bg-white p-6 rounded-xl shadow-lg hover:shadow-xl transition-shadow border-2 border-transparent hover:border-teal-500"
           >
