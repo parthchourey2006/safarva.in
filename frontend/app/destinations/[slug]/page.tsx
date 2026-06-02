@@ -80,7 +80,6 @@ export default function DestinationDetailPage() {
               <Link href="/" className="text-gray-700 hover:text-teal-600">Home</Link>
               <Link href="/destinations" className="text-gray-700 hover:text-teal-600">Destinations</Link>
               <Link href="/packages" className="text-gray-700 hover:text-teal-600">Packages</Link>
-              <Link href="/login" className="text-teal-600 hover:text-teal-700 font-medium">Login</Link>
             </nav>
           </div>
         </div>
@@ -185,7 +184,7 @@ export default function DestinationDetailPage() {
                   <h3 className="text-2xl font-bold mb-4">Plan Your Trip</h3>
                   <p className="mb-6">Ready to explore {destination.name}? Let us create a perfect itinerary for you!</p>
                   <Link
-                    href="/dashboard"
+                    href="/plan-trip"
                     className="block w-full bg-white text-teal-600 text-center font-semibold py-3 rounded-lg hover:bg-gray-100 transition-colors"
                   >
                     Start Planning

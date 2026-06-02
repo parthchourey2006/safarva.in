@@ -31,18 +31,14 @@ export default function Home() {
               </Link>
             </nav>
 
-            <div className="flex items-center space-x-4">
-              <Link href="/login">
-                <button className="text-teal-600 hover:text-teal-700 font-medium">
-                  Login
-                </button>
+            <nav className="flex items-center gap-6">
+              <Link href="/destinations" className="text-teal-600 hover:text-teal-700 font-medium">
+                Destinations
               </Link>
-              <Link href="/register">
-                <button className="bg-teal-600 hover:bg-teal-700 text-white px-6 py-2 rounded-lg font-medium transition-colors">
-                  Sign Up
-                </button>
+              <Link href="/packages" className="text-gray-700 hover:text-teal-600">
+                Packages
               </Link>
-            </div>
+            </nav>
           </div>
         </div>
       </header>
@@ -80,7 +76,7 @@ export default function Home() {
               Customized travel experiences for families, friends, couples, spiritual journeys, and adventure seekers.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link href="/login">
+              <Link href="/plan-trip">
                 <button className="bg-teal-500 hover:bg-teal-600 text-white px-8 py-4 rounded-lg font-semibold text-lg transition-all shadow-xl hover:shadow-2xl hover:scale-105">
                   Plan My Trip
                 </button>

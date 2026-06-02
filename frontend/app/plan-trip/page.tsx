@@ -84,14 +84,9 @@ export default function PlanTripPage() {
       {/* Header */}
       <header className="bg-white shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex justify-between items-center">
-            <Link href="/" className="text-2xl font-bold bg-gradient-to-r from-teal-600 to-blue-600 bg-clip-text text-transparent">
-              Safarva
-            </Link>
-            <Link href="/dashboard" className="text-gray-700 hover:text-teal-600">
-              ← Back to Dashboard
-            </Link>
-          </div>
+          <Link href="/" className="text-2xl font-bold bg-gradient-to-r from-teal-600 to-blue-600 bg-clip-text text-transparent">
+            Safarva
+          </Link>
         </div>
       </header>
 

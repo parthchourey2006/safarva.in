@@ -127,7 +127,6 @@ export default function DestinationsPage() {
             <nav className="flex items-center gap-6">
               <Link href="/" className="text-gray-700 hover:text-teal-600">Home</Link>
               <Link href="/packages" className="text-gray-700 hover:text-teal-600">Packages</Link>
-              <Link href="/login" className="text-teal-600 hover:text-teal-700 font-medium">Login</Link>
             </nav>
           </div>
         </div>
