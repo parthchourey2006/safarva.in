@@ -1,13 +1,22 @@
 import { Router } from 'express';
+import {
+  getAllStates,
+  getStateBySlug,
+  createState,
+  updateState,
+  deleteState
+} from '../controllers/state.controller';
+import { authenticateToken } from '../middleware/auth.middleware';
 
 const router = Router();
 
-router.get('/', (req, res) => {
-  res.json({ message: 'Get all states' });
-});
+// Public routes
+router.get('/', getAllStates);
+router.get('/:slug', getStateBySlug);
 
-router.post('/', (req, res) => {
-  res.json({ message: 'Create state' });
-});
+// Admin routes (will add role-based auth later)
+router.post('/', authenticateToken, createState);
+router.put('/:slug', authenticateToken, updateState);
+router.delete('/:slug', authenticateToken, deleteState);
 
 export default router;
