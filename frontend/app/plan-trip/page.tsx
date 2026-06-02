@@ -166,16 +166,16 @@ export default function PlanTripPage() {
                 <div className="space-y-4">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Destination *
+                      Destination(s) *
                     </label>
-                    <input
-                      type="text"
+                    <textarea
                       required
+                      rows={2}
                       value={formData.destination}
                       onChange={(e) => setFormData({ ...formData, destination: e.target.value })}
                       className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                      placeholder="e.g., Manali, Goa, Jaipur"
-                    />
+                      placeholder="e.g., Manali, Shimla, Goa (You can add multiple destinations)"
+                    ></textarea>
                   </div>
 
                   <div className="grid md:grid-cols-2 gap-4">
@@ -210,20 +210,16 @@ export default function PlanTripPage() {
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Budget (approx.) *
+                      Budget (per person) *
                     </label>
-                    <select
+                    <input
+                      type="text"
                       required
                       value={formData.budget}
                       onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
                       className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                    >
-                      <option value="">Select your budget range</option>
-                      <option value="15000-25000">₹15,000 - ₹25,000 per person</option>
-                      <option value="25000-50000">₹25,000 - ₹50,000 per person</option>
-                      <option value="50000-100000">₹50,000 - ₹1,00,000 per person</option>
-                      <option value="100000+">₹1,00,000+ per person</option>
-                    </select>
+                      placeholder="e.g., ₹25,000"
+                    />
                   </div>
                 </div>
               </div>
