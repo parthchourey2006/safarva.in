@@ -34,7 +34,7 @@ export default function DestinationDetailPage() {
       const data = await response.json();
       setDestination(data.destination);
     } catch (error) {
-      // Error handled - destination will remain null
+      setDestination(null);
     } finally {
       setLoading(false);
     }

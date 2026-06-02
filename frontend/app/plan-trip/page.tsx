@@ -18,6 +18,9 @@ export default function PlanTripPage() {
     specialRequests: ''
   });
 
+  const isStep1Valid = formData.state;
+  const isStep2Valid = formData.startDate && formData.budget;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     alert('Trip request submitted! We will contact you soon.');
@@ -48,14 +51,22 @@ export default function PlanTripPage() {
 
             {/* Progress Steps */}
             <div className="flex justify-between mb-8">
-              {[1, 2, 3].map((s) => (
-                <div key={s} className="flex-1">
-                  <div className={`h-2 rounded ${step >= s ? 'bg-teal-600' : 'bg-gray-200'}`}></div>
-                  <p className={`text-sm mt-2 ${step >= s ? 'text-teal-600 font-semibold' : 'text-gray-400'}`}>
-                    {s === 1 ? 'Destination' : s === 2 ? 'Details' : 'Preferences'}
-                  </p>
-                </div>
-              ))}
+              {[1, 2, 3].map((s) => {
+                const getStepLabel = (stepNum: number) => {
+                  if (stepNum === 1) return 'Destination';
+                  if (stepNum === 2) return 'Details';
+                  return 'Preferences';
+                };
+                
+                return (
+                  <div key={s} className="flex-1">
+                    <div className={`h-2 rounded ${step >= s ? 'bg-teal-600' : 'bg-gray-200'}`}></div>
+                    <p className={`text-sm mt-2 ${step >= s ? 'text-teal-600 font-semibold' : 'text-gray-400'}`}>
+                      {getStepLabel(s)}
+                    </p>
+                  </div>
+                );
+              })}
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-6">
@@ -121,9 +132,9 @@ export default function PlanTripPage() {
 
                   <button
                     type="button"
-                    onClick={() => formData.state && setStep(2)}
+                    onClick={() => isStep1Valid && setStep(2)}
                     className="w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold py-3 rounded-lg transition-colors disabled:bg-gray-400"
-                    disabled={!formData.state}
+                    disabled={!isStep1Valid}
                   >
                     Next →
                   </button>
@@ -201,9 +212,9 @@ export default function PlanTripPage() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => formData.startDate && formData.budget && setStep(3)}
+                      onClick={() => isStep2Valid && setStep(3)}
                       className="flex-1 bg-teal-600 hover:bg-teal-700 text-white font-semibold py-3 rounded-lg transition-colors disabled:bg-gray-400"
-                      disabled={!formData.startDate || !formData.budget}
+                      disabled={!isStep2Valid}
                     >
                       Next →
                     </button>

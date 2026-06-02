@@ -31,7 +31,7 @@ export default function DestinationsPage() {
       const data = await response.json();
       setStates(data.states || []);
     } catch (error) {
-      // Error handled silently - states will remain empty array
+      setStates([]);
     }
   }, []);
 
@@ -45,7 +45,7 @@ export default function DestinationsPage() {
       const data = await response.json();
       setDestinations(data.destinations || []);
     } catch (error) {
-      // Error handled silently - destinations will remain empty array
+      setDestinations([]);
     } finally {
       setLoading(false);
     }
@@ -124,15 +124,19 @@ export default function DestinationsPage() {
       {/* Destinations Grid */}
       <section className="py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {loading ? (
+          {loading && (
             <div className="text-center py-12">
               <div className="animate-spin rounded-full h-12 w-12 border-b-4 border-teal-600 mx-auto"></div>
             </div>
-          ) : destinations.length === 0 ? (
+          )}
+          
+          {!loading && destinations.length === 0 && (
             <div className="text-center py-12">
               <p className="text-xl text-gray-600">No destinations found</p>
             </div>
-          ) : (
+          )}
+          
+          {!loading && destinations.length > 0 && (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
               {destinations.map((dest) => (
                 <Link

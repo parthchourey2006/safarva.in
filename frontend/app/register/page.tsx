@@ -6,6 +6,7 @@ import Link from 'next/link';
 
 export default function RegisterPage() {
   const router = useRouter();
+  const REDIRECT_DELAY_MS = 2500;
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -40,10 +41,10 @@ export default function RegisterPage() {
       // Show success message
       setSuccess('✅ Account created successfully! Redirecting to dashboard...');
       
-      // Redirect to dashboard after 2.5 seconds
+      // Redirect to dashboard after delay
       setTimeout(() => {
         router.push('/dashboard');
-      }, 2500);
+      }, REDIRECT_DELAY_MS);
     } catch (err: any) {
       setError(err.message);
       setLoading(false);
