@@ -58,6 +58,63 @@ export default function DestinationsPage() {
 
   const categories = ['Popular', 'Trending', 'Adventure', 'Honeymoon', 'Family', 'Spiritual'];
 
+  const renderLoadingState = () => (
+    <div className="text-center py-12">
+      <div className="animate-spin rounded-full h-12 w-12 border-b-4 border-teal-600 mx-auto"></div>
+    </div>
+  );
+
+  const renderEmptyState = () => (
+    <div className="text-center py-12">
+      <p className="text-xl text-gray-600">No destinations found</p>
+    </div>
+  );
+
+  const renderDestinations = () => (
+    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+      {destinations.map((dest) => (
+        <Link
+          key={dest.slug}
+          href={`/destinations/${dest.slug}`}
+          className="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-2xl transition-shadow"
+        >
+          <div className="relative h-48">
+            <img
+              src={dest.images[0] || '/placeholder.jpg'}
+              alt={dest.name}
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute top-4 right-4 flex gap-2">
+              {dest.categories.slice(0, 2).map((cat) => (
+                <span
+                  key={cat}
+                  className="px-3 py-1 bg-white/90 text-teal-600 text-xs font-semibold rounded-full"
+                >
+                  {cat}
+                </span>
+              ))}
+            </div>
+          </div>
+          <div className="p-6">
+            <h3 className="text-2xl font-bold text-gray-900 mb-2">{dest.name}</h3>
+            <p className="text-sm text-gray-600 mb-3">
+              📍 {dest.state.name}
+            </p>
+            <p className="text-gray-700 mb-4 line-clamp-3">{dest.description}</p>
+            <div className="flex justify-between items-center">
+              <span className="text-sm text-gray-600">
+                🌤️ {dest.bestTimeToVisit}
+              </span>
+              <span className="text-teal-600 font-semibold hover:text-teal-700">
+                Explore →
+              </span>
+            </div>
+          </div>
+        </Link>
+      ))}
+    </div>
+  );
+
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
@@ -124,62 +181,9 @@ export default function DestinationsPage() {
       {/* Destinations Grid */}
       <section className="py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {loading && (
-            <div className="text-center py-12">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-4 border-teal-600 mx-auto"></div>
-            </div>
-          )}
-          
-          {!loading && destinations.length === 0 && (
-            <div className="text-center py-12">
-              <p className="text-xl text-gray-600">No destinations found</p>
-            </div>
-          )}
-          
-          {!loading && destinations.length > 0 && (
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {destinations.map((dest) => (
-                <Link
-                  key={dest.slug}
-                  href={`/destinations/${dest.slug}`}
-                  className="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-2xl transition-shadow"
-                >
-                  <div className="relative h-48">
-                    <img
-                      src={dest.images[0] || '/placeholder.jpg'}
-                      alt={dest.name}
-                      className="w-full h-full object-cover"
-                    />
-                    <div className="absolute top-4 right-4 flex gap-2">
-                      {dest.categories.slice(0, 2).map((cat) => (
-                        <span
-                          key={cat}
-                          className="px-3 py-1 bg-white/90 text-teal-600 text-xs font-semibold rounded-full"
-                        >
-                          {cat}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                  <div className="p-6">
-                    <h3 className="text-2xl font-bold text-gray-900 mb-2">{dest.name}</h3>
-                    <p className="text-sm text-gray-600 mb-3">
-                      📍 {dest.state.name}
-                    </p>
-                    <p className="text-gray-700 mb-4 line-clamp-3">{dest.description}</p>
-                    <div className="flex justify-between items-center">
-                      <span className="text-sm text-gray-600">
-                        🌤️ {dest.bestTimeToVisit}
-                      </span>
-                      <span className="text-teal-600 font-semibold hover:text-teal-700">
-                        Explore →
-                      </span>
-                    </div>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          )}
+          {loading && renderLoadingState()}
+          {!loading && destinations.length === 0 && renderEmptyState()}
+          {!loading && destinations.length > 0 && renderDestinations()}
         </div>
       </section>
     </div>

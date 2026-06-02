@@ -3,8 +3,19 @@
 import { useState } from 'react';
 import Link from 'next/link';
 
+interface TripFormData {
+  name: string;
+  email: string;
+  phone: string;
+  destination: string;
+  travelDates: string;
+  numberOfTravelers: string;
+  budget: string;
+  message: string;
+}
+
 export default function PlanTripPage() {
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<TripFormData>({
     name: '',
     email: '',
     phone: '',

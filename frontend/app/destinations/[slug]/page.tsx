@@ -41,10 +41,10 @@ export default function DestinationDetailPage() {
   }, []);
 
   useEffect(() => {
-    if (params.slug) {
+    if (params?.slug) {
       fetchDestinationCallback(params.slug as string);
     }
-  }, [params.slug, fetchDestinationCallback]);
+  }, [params, fetchDestinationCallback]);
 
   if (loading) {
     return (
