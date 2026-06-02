@@ -5,25 +5,33 @@ import Link from 'next/link';
 
 interface TripFormData {
   name: string;
+  mobile: string;
   email: string;
-  phone: string;
   destination: string;
   travelDates: string;
   numberOfTravelers: string;
   budget: string;
-  message: string;
+  tripType: string;
+  hotelPreference: string;
+  transportation: string;
+  meal: string;
+  specialRequirements: string;
 }
 
 export default function PlanTripPage() {
   const [formData, setFormData] = useState<TripFormData>({
     name: '',
+    mobile: '',
     email: '',
-    phone: '',
     destination: '',
     travelDates: '',
     numberOfTravelers: '',
     budget: '',
-    message: ''
+    tripType: '',
+    hotelPreference: '',
+    transportation: '',
+    meal: '',
+    specialRequirements: ''
   });
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -32,7 +40,6 @@ export default function PlanTripPage() {
     e.preventDefault();
     setLoading(true);
     
-    // Simulate submission
     setTimeout(() => {
       setLoading(false);
       setSubmitted(true);
@@ -92,150 +99,248 @@ export default function PlanTripPage() {
 
       {/* Form */}
       <section className="py-12">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="bg-white rounded-2xl shadow-xl p-8">
             <div className="text-center mb-8">
               <h1 className="text-3xl font-bold text-gray-900 mb-2">Plan Your Dream Trip</h1>
               <p className="text-gray-600">Fill in your details and we'll create the perfect itinerary for you</p>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-6">
-              {/* Name */}
+            <form onSubmit={handleSubmit} className="space-y-8">
+              {/* Personal Information */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Full Name *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                  placeholder="Your full name"
-                />
-              </div>
+                <h2 className="text-xl font-bold text-gray-900 mb-4 pb-2 border-b-2 border-teal-600">
+                  Personal Information
+                </h2>
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Name *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={formData.name}
+                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                      placeholder="Enter your full name"
+                    />
+                  </div>
 
-              {/* Email & Phone */}
-              <div className="grid md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Email *
-                  </label>
-                  <input
-                    type="email"
-                    required
-                    value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                    placeholder="your@email.com"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Phone Number *
-                  </label>
-                  <input
-                    type="tel"
-                    required
-                    value={formData.phone}
-                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                    placeholder="+91 1234567890"
-                  />
-                </div>
-              </div>
-
-              {/* Destination */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Preferred Destination *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={formData.destination}
-                  onChange={(e) => setFormData({ ...formData, destination: e.target.value })}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                  placeholder="e.g., Manali, Goa, Jaipur"
-                />
-              </div>
-
-              {/* Travel Dates & Travelers */}
-              <div className="grid md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Travel Dates *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={formData.travelDates}
-                    onChange={(e) => setFormData({ ...formData, travelDates: e.target.value })}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                    placeholder="e.g., 15-20 Dec 2024"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Number of Travelers *
-                  </label>
-                  <input
-                    type="number"
-                    required
-                    min="1"
-                    value={formData.numberOfTravelers}
-                    onChange={(e) => setFormData({ ...formData, numberOfTravelers: e.target.value })}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                    placeholder="2"
-                  />
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        Mobile No. *
+                      </label>
+                      <input
+                        type="tel"
+                        required
+                        value={formData.mobile}
+                        onChange={(e) => setFormData({ ...formData, mobile: e.target.value })}
+                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                        placeholder="+91 1234567890"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        Email *
+                      </label>
+                      <input
+                        type="email"
+                        required
+                        value={formData.email}
+                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                        placeholder="your@email.com"
+                      />
+                    </div>
+                  </div>
                 </div>
               </div>
 
-              {/* Budget */}
+              {/* Trip Details */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Budget (approx.) *
-                </label>
-                <select
-                  required
-                  value={formData.budget}
-                  onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                >
-                  <option value="">Select your budget range</option>
-                  <option value="15000-25000">₹15,000 - ₹25,000 per person</option>
-                  <option value="25000-50000">₹25,000 - ₹50,000 per person</option>
-                  <option value="50000-100000">₹50,000 - ₹1,00,000 per person</option>
-                  <option value="100000+">₹1,00,000+ per person</option>
-                </select>
+                <h2 className="text-xl font-bold text-gray-900 mb-4 pb-2 border-b-2 border-teal-600">
+                  Trip Details
+                </h2>
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Destination *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={formData.destination}
+                      onChange={(e) => setFormData({ ...formData, destination: e.target.value })}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                      placeholder="e.g., Manali, Goa, Jaipur"
+                    />
+                  </div>
+
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        Travel Dates *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={formData.travelDates}
+                        onChange={(e) => setFormData({ ...formData, travelDates: e.target.value })}
+                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                        placeholder="e.g., 15-20 Dec 2024"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        No. of Travellers *
+                      </label>
+                      <input
+                        type="number"
+                        required
+                        min="1"
+                        value={formData.numberOfTravelers}
+                        onChange={(e) => setFormData({ ...formData, numberOfTravelers: e.target.value })}
+                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                        placeholder="2"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Budget (approx.) *
+                    </label>
+                    <select
+                      required
+                      value={formData.budget}
+                      onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                    >
+                      <option value="">Select your budget range</option>
+                      <option value="15000-25000">₹15,000 - ₹25,000 per person</option>
+                      <option value="25000-50000">₹25,000 - ₹50,000 per person</option>
+                      <option value="50000-100000">₹50,000 - ₹1,00,000 per person</option>
+                      <option value="100000+">₹1,00,000+ per person</option>
+                    </select>
+                  </div>
+                </div>
               </div>
 
-              {/* Message */}
+              {/* Preferences */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Additional Requirements (Optional)
-                </label>
-                <textarea
-                  rows={4}
-                  value={formData.message}
-                  onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                  placeholder="Any special requests, preferences, or requirements..."
-                ></textarea>
+                <h2 className="text-xl font-bold text-gray-900 mb-4 pb-2 border-b-2 border-teal-600">
+                  Preferences
+                </h2>
+                <div className="space-y-4">
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        Trip Type *
+                      </label>
+                      <select
+                        required
+                        value={formData.tripType}
+                        onChange={(e) => setFormData({ ...formData, tripType: e.target.value })}
+                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                      >
+                        <option value="">Select trip type</option>
+                        <option value="family">Family Trip</option>
+                        <option value="friends">Friends Trip</option>
+                        <option value="couple">Couple Trip</option>
+                        <option value="solo">Solo Trip</option>
+                        <option value="honeymoon">Honeymoon</option>
+                        <option value="adventure">Adventure Trip</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        Hotel Preference *
+                      </label>
+                      <select
+                        required
+                        value={formData.hotelPreference}
+                        onChange={(e) => setFormData({ ...formData, hotelPreference: e.target.value })}
+                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                      >
+                        <option value="">Select hotel preference</option>
+                        <option value="3-star">3 Star</option>
+                        <option value="4-star">4 Star</option>
+                        <option value="5-star">5 Star</option>
+                        <option value="budget">Budget Hotels</option>
+                        <option value="luxury">Luxury Hotels</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        Transportation *
+                      </label>
+                      <select
+                        required
+                        value={formData.transportation}
+                        onChange={(e) => setFormData({ ...formData, transportation: e.target.value })}
+                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                      >
+                        <option value="">Select transportation</option>
+                        <option value="flight">Flight</option>
+                        <option value="train">Train</option>
+                        <option value="cab">Private Cab</option>
+                        <option value="bus">Bus</option>
+                        <option value="self-drive">Self Drive</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        Meal Preference *
+                      </label>
+                      <select
+                        required
+                        value={formData.meal}
+                        onChange={(e) => setFormData({ ...formData, meal: e.target.value })}
+                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                      >
+                        <option value="">Select meal preference</option>
+                        <option value="breakfast">Breakfast Only</option>
+                        <option value="half-board">Half Board (Breakfast + Dinner)</option>
+                        <option value="full-board">Full Board (All Meals)</option>
+                        <option value="all-inclusive">All Inclusive</option>
+                        <option value="no-meal">No Meal Required</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Special Requirements (Optional)
+                    </label>
+                    <textarea
+                      rows={4}
+                      value={formData.specialRequirements}
+                      onChange={(e) => setFormData({ ...formData, specialRequirements: e.target.value })}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                      placeholder="Any special requests, dietary requirements, accessibility needs, or specific activities you'd like to include..."
+                    ></textarea>
+                  </div>
+                </div>
               </div>
 
               {/* Submit Button */}
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold py-4 rounded-lg text-lg transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed"
-              >
-                {loading ? 'Submitting...' : 'Submit Trip Request'}
-              </button>
-
-              <p className="text-sm text-gray-500 text-center">
-                Our travel experts will review your request and contact you within 24 hours
-              </p>
+              <div className="pt-4">
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold py-4 rounded-lg text-lg transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed shadow-lg"
+                >
+                  {loading ? 'Submitting...' : 'Submit Trip Request'}
+                </button>
+                <p className="text-sm text-gray-500 text-center mt-4">
+                  Our travel experts will review your request and contact you within 24 hours
+                </p>
+              </div>
             </form>
           </div>
         </div>
