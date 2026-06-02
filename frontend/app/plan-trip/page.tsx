@@ -7,7 +7,7 @@ interface TripFormData {
   name: string;
   mobile: string;
   email: string;
-  destination: string;
+  destinations: string[];
   travelDates: string;
   numberOfTravelers: string;
   budget: string;
@@ -23,7 +23,7 @@ export default function PlanTripPage() {
     name: '',
     mobile: '',
     email: '',
-    destination: '',
+    destinations: [''],
     travelDates: '',
     numberOfTravelers: '',
     budget: '',
@@ -35,6 +35,23 @@ export default function PlanTripPage() {
   });
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  const handleDestinationChange = (index: number, value: string) => {
+    const newDestinations = [...formData.destinations];
+    newDestinations[index] = value;
+    setFormData({ ...formData, destinations: newDestinations });
+  };
+
+  const addDestination = () => {
+    setFormData({ ...formData, destinations: [...formData.destinations, ''] });
+  };
+
+  const removeDestination = (index: number) => {
+    if (formData.destinations.length > 1) {
+      const newDestinations = formData.destinations.filter((_, i) => i !== index);
+      setFormData({ ...formData, destinations: newDestinations });
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -168,14 +185,38 @@ export default function PlanTripPage() {
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       Destination(s) *
                     </label>
-                    <textarea
-                      required
-                      rows={2}
-                      value={formData.destination}
-                      onChange={(e) => setFormData({ ...formData, destination: e.target.value })}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                      placeholder="e.g., Manali, Shimla, Goa (You can add multiple destinations)"
-                    ></textarea>
+                    <div className="space-y-3">
+                      {formData.destinations.map((destination, index) => (
+                        <div key={index} className="flex gap-2">
+                          <input
+                            type="text"
+                            required
+                            value={destination}
+                            onChange={(e) => handleDestinationChange(index, e.target.value)}
+                            className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                            placeholder={`Destination ${index + 1} (e.g., Manali, Goa, Jaipur)`}
+                          />
+                          {index === formData.destinations.length - 1 ? (
+                            <button
+                              type="button"
+                              onClick={addDestination}
+                              className="px-6 py-3 bg-green-500 hover:bg-green-600 text-white font-semibold rounded-lg transition-colors flex items-center gap-2"
+                            >
+                              <span className="text-xl">+</span>
+                              Add
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => removeDestination(index)}
+                              className="px-4 py-3 bg-red-500 hover:bg-red-600 text-white font-semibold rounded-lg transition-colors"
+                            >
+                              ✕
+                            </button>
+                          )}
+                        </div>
+                      ))}
+                    </div>
                   </div>
 
                   <div className="grid md:grid-cols-2 gap-4">
