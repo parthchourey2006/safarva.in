@@ -21,9 +21,15 @@ export default function DashboardPage() {
   useEffect(() => {
     const checkAuth = async () => {
       try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 5000); // 5 second timeout
+
         const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/me`, {
-          credentials: 'include'
+          credentials: 'include',
+          signal: controller.signal
         });
+
+        clearTimeout(timeoutId);
 
         if (!response.ok) {
           throw new Error('Not authenticated');
@@ -32,13 +38,11 @@ export default function DashboardPage() {
         const data = await response.json();
         setUser(data.user);
         setLoading(false);
-      } catch (error) {
+      } catch (error: any) {
         console.error('Auth check failed:', error);
         setLoading(false);
-        // Redirect to login after a brief moment
-        setTimeout(() => {
-          router.push('/login');
-        }, 100);
+        // Redirect to login
+        router.push('/login');
       }
     };
 
