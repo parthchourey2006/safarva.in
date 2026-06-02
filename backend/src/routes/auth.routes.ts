@@ -1,13 +1,22 @@
 import { Router } from 'express';
+import {
+  register,
+  login,
+  googleCallback,
+  getCurrentUser,
+  logout
+} from '../controllers/auth.controller';
+import { authenticateToken } from '../middleware/auth.middleware';
 
 const router = Router();
 
-router.post('/register', (req, res) => {
-  res.json({ message: 'Auth register endpoint' });
-});
+// Public routes
+router.post('/register', register);
+router.post('/login', login);
+router.post('/google/callback', googleCallback);
 
-router.post('/login', (req, res) => {
-  res.json({ message: 'Auth login endpoint' });
-});
+// Protected routes
+router.get('/me', authenticateToken, getCurrentUser);
+router.post('/logout', authenticateToken, logout);
 
 export default router;
