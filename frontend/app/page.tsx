@@ -80,12 +80,16 @@ export default function Home() {
               Customized travel experiences for families, friends, couples, spiritual journeys, and adventure seekers.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <button className="bg-teal-500 hover:bg-teal-600 text-white px-8 py-4 rounded-lg font-semibold text-lg transition-all shadow-xl hover:shadow-2xl hover:scale-105">
-                Plan My Trip
-              </button>
-              <button className="bg-white/10 backdrop-blur-md hover:bg-white/20 text-white border-2 border-white px-8 py-4 rounded-lg font-semibold text-lg transition-all shadow-xl">
-                Explore Packages
-              </button>
+              <Link href="/dashboard">
+                <button className="bg-teal-500 hover:bg-teal-600 text-white px-8 py-4 rounded-lg font-semibold text-lg transition-all shadow-xl hover:shadow-2xl hover:scale-105">
+                  Plan My Trip
+                </button>
+              </Link>
+              <Link href="/packages">
+                <button className="bg-white/10 backdrop-blur-md hover:bg-white/20 text-white border-2 border-white px-8 py-4 rounded-lg font-semibold text-lg transition-all shadow-xl">
+                  Explore Packages
+                </button>
+              </Link>
             </div>
           </div>
         </div>
