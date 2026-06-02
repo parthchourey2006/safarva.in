@@ -115,8 +115,8 @@ export default function Home() {
               '✔ Best Prices',
               '✔ Customized Packages',
               '✔ 24x7 Support'
-            ].map((item, idx) => (
-              <div key={idx} className="text-center p-4 hover:bg-teal-50 rounded-lg transition-colors">
+            ].map((item) => (
+              <div key={item} className="text-center p-4 hover:bg-teal-50 rounded-lg transition-colors">
                 <p className="text-gray-700 font-medium">{item}</p>
               </div>
             ))}

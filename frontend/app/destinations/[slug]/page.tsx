@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 
@@ -28,23 +28,23 @@ export default function DestinationDetailPage() {
   const [destination, setDestination] = useState<Destination | null>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    if (params.slug) {
-      fetchDestination(params.slug as string);
-    }
-  }, [params.slug]);
-
-  const fetchDestination = async (slug: string) => {
+  const fetchDestinationCallback = useCallback(async (slug: string) => {
     try {
       const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/destinations/${slug}`);
       const data = await response.json();
       setDestination(data.destination);
     } catch (error) {
-      console.error('Failed to fetch destination:', error);
+      // Error handled - destination will remain null
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (params.slug) {
+      fetchDestinationCallback(params.slug as string);
+    }
+  }, [params.slug, fetchDestinationCallback]);
 
   if (loading) {
     return (
@@ -131,8 +131,8 @@ export default function DestinationDetailPage() {
               <div className="bg-white rounded-xl shadow-lg p-8">
                 <h2 className="text-3xl font-bold text-gray-900 mb-6">🎯 Things to Do</h2>
                 <div className="grid md:grid-cols-2 gap-4">
-                  {destination.activities.map((activity, idx) => (
-                    <div key={idx} className="flex items-center gap-3 p-3 bg-teal-50 rounded-lg">
+                  {destination.activities.map((activity) => (
+                    <div key={activity} className="flex items-center gap-3 p-3 bg-teal-50 rounded-lg">
                       <span className="text-teal-600 text-xl">✓</span>
                       <span className="text-gray-800">{activity}</span>
                     </div>
@@ -144,8 +144,8 @@ export default function DestinationDetailPage() {
               <div className="bg-white rounded-xl shadow-lg p-8">
                 <h2 className="text-3xl font-bold text-gray-900 mb-6">🏛️ Must-Visit Attractions</h2>
                 <div className="space-y-3">
-                  {destination.attractions.map((attraction, idx) => (
-                    <div key={idx} className="flex items-center gap-3 p-4 border-l-4 border-teal-600 bg-gray-50">
+                  {destination.attractions.map((attraction) => (
+                    <div key={attraction} className="flex items-center gap-3 p-4 border-l-4 border-teal-600 bg-gray-50">
                       <span className="text-2xl">📍</span>
                       <span className="text-gray-800 font-medium">{attraction}</span>
                     </div>
@@ -164,11 +164,11 @@ export default function DestinationDetailPage() {
                 <div className="bg-white rounded-xl shadow-lg p-8">
                   <h2 className="text-3xl font-bold text-gray-900 mb-6">📸 Gallery</h2>
                   <div className="grid md:grid-cols-2 gap-4">
-                    {destination.images.slice(1).map((image, idx) => (
+                    {destination.images.slice(1).map((image) => (
                       <img
-                        key={idx}
+                        key={image}
                         src={image}
-                        alt={`${destination.name} ${idx + 2}`}
+                        alt={destination.name}
                         className="w-full h-64 object-cover rounded-lg"
                       />
                     ))}

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 
@@ -18,36 +18,34 @@ export default function DashboardPage() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const checkAuth = async () => {
-      try {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 5000); // 5 second timeout
+  const checkAuth = useCallback(async () => {
+    try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 5000);
 
-        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/me`, {
-          credentials: 'include',
-          signal: controller.signal
-        });
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/me`, {
+        credentials: 'include',
+        signal: controller.signal
+      });
 
-        clearTimeout(timeoutId);
+      clearTimeout(timeoutId);
 
-        if (!response.ok) {
-          throw new Error('Not authenticated');
-        }
-
-        const data = await response.json();
-        setUser(data.user);
-        setLoading(false);
-      } catch (error: any) {
-        console.error('Auth check failed:', error);
-        setLoading(false);
-        // Redirect to login
-        router.push('/login');
+      if (!response.ok) {
+        throw new Error('Not authenticated');
       }
-    };
 
-    checkAuth();
+      const data = await response.json();
+      setUser(data.user);
+      setLoading(false);
+    } catch (error: any) {
+      setLoading(false);
+      router.push('/login');
+    }
   }, [router]);
+
+  useEffect(() => {
+    checkAuth();
+  }, [checkAuth]);
 
   const handleLogout = async () => {
     try {
@@ -57,7 +55,7 @@ export default function DashboardPage() {
       });
       router.push('/');
     } catch (error) {
-      console.error('Logout failed:', error);
+      router.push('/');
     }
   };
 

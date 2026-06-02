@@ -1,8 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 
 interface State {
   name: string;
@@ -26,26 +25,17 @@ export default function DestinationsPage() {
   const [selectedCategory, setSelectedCategory] = useState<string>('');
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    fetchStates();
-    fetchDestinations();
-  }, []);
-
-  useEffect(() => {
-    fetchDestinations();
-  }, [selectedState, selectedCategory]);
-
-  const fetchStates = async () => {
+  const fetchStatesCallback = useCallback(async () => {
     try {
       const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/states`);
       const data = await response.json();
       setStates(data.states || []);
     } catch (error) {
-      console.error('Failed to fetch states:', error);
+      // Error handled silently - states will remain empty array
     }
-  };
+  }, []);
 
-  const fetchDestinations = async () => {
+  const fetchDestinationsCallback = useCallback(async () => {
     try {
       let url = `${process.env.NEXT_PUBLIC_API_URL}/destinations?`;
       if (selectedState) url += `state=${selectedState}&`;
@@ -55,11 +45,16 @@ export default function DestinationsPage() {
       const data = await response.json();
       setDestinations(data.destinations || []);
     } catch (error) {
-      console.error('Failed to fetch destinations:', error);
+      // Error handled silently - destinations will remain empty array
     } finally {
       setLoading(false);
     }
-  };
+  }, [selectedState, selectedCategory]);
+
+  useEffect(() => {
+    fetchStatesCallback();
+    fetchDestinationsCallback();
+  }, [fetchStatesCallback, fetchDestinationsCallback]);
 
   const categories = ['Popular', 'Trending', 'Adventure', 'Honeymoon', 'Family', 'Spiritual'];
 

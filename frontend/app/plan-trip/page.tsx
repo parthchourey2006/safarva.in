@@ -21,7 +21,6 @@ export default function PlanTripPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     alert('Trip request submitted! We will contact you soon.');
-    console.log('Trip details:', formData);
   };
 
   return (
