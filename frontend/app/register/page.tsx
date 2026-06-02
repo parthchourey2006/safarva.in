@@ -38,12 +38,12 @@ export default function RegisterPage() {
       }
 
       // Show success message
-      setSuccess('✅ Account created successfully! Redirecting...');
+      setSuccess('✅ Account created successfully! Redirecting to dashboard...');
       
-      // Redirect to dashboard after 1 second
+      // Redirect to dashboard after 2.5 seconds
       setTimeout(() => {
         router.push('/dashboard');
-      }, 1500);
+      }, 2500);
     } catch (err: any) {
       setError(err.message);
       setLoading(false);
