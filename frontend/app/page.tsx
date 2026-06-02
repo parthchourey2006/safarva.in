@@ -8,34 +8,34 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center space-x-2">
-              <span className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-orange-500 bg-clip-text text-transparent">
+              <span className="text-2xl font-bold bg-gradient-to-r from-teal-600 to-blue-600 bg-clip-text text-transparent">
                 Safarva
               </span>
             </div>
             
             <nav className="hidden md:flex items-center space-x-8">
-              <Link href="/" className="text-gray-700 hover:text-blue-600 transition-colors">
+              <Link href="/" className="text-gray-700 hover:text-teal-600 transition-colors">
                 Home
               </Link>
-              <Link href="/destinations" className="text-gray-700 hover:text-blue-600 transition-colors">
+              <Link href="/destinations" className="text-gray-700 hover:text-teal-600 transition-colors">
                 Destinations
               </Link>
-              <Link href="/packages" className="text-gray-700 hover:text-blue-600 transition-colors">
+              <Link href="/packages" className="text-gray-700 hover:text-teal-600 transition-colors">
                 Packages
               </Link>
-              <Link href="/about" className="text-gray-700 hover:text-blue-600 transition-colors">
+              <Link href="/about" className="text-gray-700 hover:text-teal-600 transition-colors">
                 About Us
               </Link>
-              <Link href="/contact" className="text-gray-700 hover:text-blue-600 transition-colors">
+              <Link href="/contact" className="text-gray-700 hover:text-teal-600 transition-colors">
                 Contact
               </Link>
             </nav>
 
             <div className="flex items-center space-x-4">
-              <button className="text-blue-600 hover:text-blue-700 font-medium">
+              <button className="text-teal-600 hover:text-teal-700 font-medium">
                 Login
               </button>
-              <button className="bg-orange-500 hover:bg-orange-600 text-white px-6 py-2 rounded-lg font-medium transition-colors">
+              <button className="bg-teal-600 hover:bg-teal-700 text-white px-6 py-2 rounded-lg font-medium transition-colors">
                 Sign Up
               </button>
             </div>
@@ -44,12 +44,12 @@ export default function Home() {
       </header>
 
       {/* Hero Section */}
-      <section className="pt-24 pb-16 bg-gradient-to-br from-blue-50 via-white to-orange-50">
+      <section className="pt-24 pb-16 bg-gradient-to-br from-teal-50 via-blue-50 to-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center py-20">
             <h1 className="text-5xl md:text-6xl font-bold text-gray-900 mb-6">
               Plan Your Dream Trip{' '}
-              <span className="bg-gradient-to-r from-blue-600 to-orange-500 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-teal-600 to-blue-600 bg-clip-text text-transparent">
                 Easily
               </span>
             </h1>
@@ -57,10 +57,10 @@ export default function Home() {
               Customized travel experiences for families, friends, couples, spiritual journeys, and adventure seekers.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <button className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-lg font-semibold text-lg transition-colors shadow-lg">
+              <button className="bg-teal-600 hover:bg-teal-700 text-white px-8 py-4 rounded-lg font-semibold text-lg transition-colors shadow-lg">
                 Plan My Trip
               </button>
-              <button className="bg-white hover:bg-gray-50 text-blue-600 border-2 border-blue-600 px-8 py-4 rounded-lg font-semibold text-lg transition-colors">
+              <button className="bg-white hover:bg-gray-50 text-teal-600 border-2 border-teal-600 px-8 py-4 rounded-lg font-semibold text-lg transition-colors">
                 Explore Packages
               </button>
             </div>
@@ -89,7 +89,7 @@ export default function Home() {
       </section>
 
       {/* Coming Soon Section */}
-      <section className="py-20 bg-gradient-to-br from-blue-600 to-blue-800 text-white">
+      <section className="py-20 bg-gradient-to-br from-teal-600 to-blue-600 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-3xl md:text-4xl font-bold mb-6">
             Safarva is Coming Soon!
