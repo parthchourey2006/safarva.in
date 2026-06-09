@@ -156,11 +156,12 @@ export default function Home() {
             {/* About Section */}
             <div>
               <div className="mb-4">
-                <img
-                  src="https://customer-assets.emergentagent.com/job_sacred-journeys-in/artifacts/lm8fgdot_Gemini_Generated_Image_xwe45hxwe45hxwe4.png"
-                  alt="Safarva"
-                  className="h-12 w-auto object-contain bg-white/95 rounded-md px-2 py-1 inline-block"
-                />
+                <span
+                  className="font-playfair italic font-extrabold tracking-tight text-4xl bg-gradient-to-r from-teal-300 via-cyan-400 to-blue-400 bg-clip-text text-transparent"
+                  style={{ fontFamily: 'var(--font-playfair), Georgia, serif' }}
+                >
+                  Safarva
+                </span>
               </div>
               <p className="text-gray-400 mb-4">
                 Your trusted travel partner for unforgettable journeys across India. Customized packages, verified partners, and 24x7 support.

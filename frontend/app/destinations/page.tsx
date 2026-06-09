@@ -122,9 +122,7 @@ export default function DestinationsPage() {
       <header className="bg-white shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex justify-between items-center">
-            <Link href="/" className="text-2xl font-bold bg-gradient-to-r from-teal-600 to-blue-600 bg-clip-text text-transparent">
-              Safarva
-            </Link>
+            <Logo />
             <nav className="flex items-center gap-6">
               <Link href="/" className="text-gray-700 hover:text-teal-600">Home</Link>
               <Link href="/packages" className="text-gray-700 hover:text-teal-600">Packages</Link>

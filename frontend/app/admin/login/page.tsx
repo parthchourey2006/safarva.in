@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { LOGO_URL } from '../../components/Logo';
+import Logo from '../../components/Logo';
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -37,16 +37,7 @@ export default function AdminLoginPage() {
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-900 via-slate-900 to-teal-900 px-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <Link
-            href="/"
-            className="inline-block bg-white/90 rounded-xl px-4 py-3 shadow-lg"
-          >
-            <img
-              src={LOGO_URL}
-              alt="Safarva"
-              className="h-12 w-auto object-contain mx-auto"
-            />
-          </Link>
+          <Logo href="/" size="xl" variant="dark" />
           <p className="text-gray-400 mt-3 text-sm tracking-wide">Admin Portal</p>
         </div>
 

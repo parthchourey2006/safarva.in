@@ -6,7 +6,7 @@ import {
   updateState,
   deleteState
 } from '../controllers/state.controller';
-import { authenticateToken } from '../middleware/auth.middleware';
+import { requireAdmin } from '../middleware/admin.middleware';
 
 const router = Router();
 
@@ -14,9 +14,10 @@ const router = Router();
 router.get('/', getAllStates);
 router.get('/:slug', getStateBySlug);
 
-// Admin routes (will add role-based auth later)
-router.post('/', authenticateToken, createState);
-router.put('/:slug', authenticateToken, updateState);
-router.delete('/:slug', authenticateToken, deleteState);
+// Admin routes
+router.post('/', requireAdmin, createState);
+router.put('/:slug', requireAdmin, updateState);
+router.patch('/:slug', requireAdmin, updateState);
+router.delete('/:slug', requireAdmin, deleteState);
 
 export default router;

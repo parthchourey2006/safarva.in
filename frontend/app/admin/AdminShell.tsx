@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { LOGO_URL } from '../components/Logo';
+import Logo from '../components/Logo';
 
 interface AdminLayoutProps {
   children: React.ReactNode;
@@ -50,6 +50,8 @@ export default function AdminShell({ children }: AdminLayoutProps) {
   const navItems = [
     { href: '/admin', label: 'Dashboard', testid: 'admin-nav-dashboard' },
     { href: '/admin/leads', label: 'Leads', testid: 'admin-nav-leads' },
+    { href: '/admin/states', label: 'States', testid: 'admin-nav-states' },
+    { href: '/admin/destinations', label: 'Destinations', testid: 'admin-nav-destinations' },
     { href: '/admin/packages', label: 'Packages', testid: 'admin-nav-packages' },
   ];
 
@@ -58,12 +60,8 @@ export default function AdminShell({ children }: AdminLayoutProps) {
       {/* Sidebar */}
       <aside className="w-64 bg-gradient-to-b from-gray-900 to-slate-900 text-white flex flex-col">
         <div className="p-6 border-b border-white/10">
-          <Link href="/admin" className="block">
-            <span className="inline-flex items-center bg-white/95 rounded-md px-2 py-1.5">
-              <img src={LOGO_URL} alt="Safarva" className="h-8 w-auto object-contain" />
-            </span>
-            <p className="text-xs text-gray-500 mt-2 tracking-widest uppercase">Admin Console</p>
-          </Link>
+          <Logo href="/admin" size="lg" variant="dark" />
+          <p className="text-xs text-gray-500 mt-2 tracking-widest uppercase">Admin Console</p>
         </div>
         <nav className="flex-1 p-4 space-y-1">
           {navItems.map((item) => {
