@@ -63,6 +63,7 @@ import destinationRoutes from './routes/destination.routes';
 import packageRoutes from './routes/package.routes';
 import tripRequestRoutes from './routes/tripRequest.routes';
 import adminRoutes from './routes/admin.routes';
+import settingsRoutes from './routes/settings.routes';
 
 // Use routes
 app.use('/api/auth', authRoutes);
@@ -71,6 +72,7 @@ app.use('/api/destinations', destinationRoutes);
 app.use('/api/packages', packageRoutes);
 app.use('/api/trip-requests', tripRequestRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/settings', settingsRoutes);
 
 // Start server
 app.listen(PORT, () => {

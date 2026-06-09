@@ -53,6 +53,7 @@ export default function AdminShell({ children }: AdminLayoutProps) {
     { href: '/admin/states', label: 'States', testid: 'admin-nav-states' },
     { href: '/admin/destinations', label: 'Destinations', testid: 'admin-nav-destinations' },
     { href: '/admin/packages', label: 'Packages', testid: 'admin-nav-packages' },
+    { href: '/admin/settings', label: 'General Settings', testid: 'admin-nav-settings' },
   ];
 
   return (
