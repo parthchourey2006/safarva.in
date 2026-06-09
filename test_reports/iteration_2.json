@@ -1,0 +1,54 @@
+{
+  "summary": "Frontend E2E testing of Safarva blocked by a critical backend CORS misconfiguration. All browser-originated requests to /api/* are rejected with 500 'Not allowed by CORS', which breaks: Plan Trip submission, admin login, admin dashboard stats, leads, packages CRUD, and verify-token route protection. Route-protection redirects (no token) work because they fail on /api/admin/verify and the frontend treats any non-2xx as invalid. Public /packages empty-state renders correctly (server-rendered, no Origin involved).",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "ALL /api/* from browser",
+        "issue": "CORS origin function in /app/backend/src/server.ts rejects the Origin header sent by the browser even though it equals FRONTEND_URL. Reproduced via curl: with header 'Origin: https://sacred-journeys-in.preview.emergentagent.com' the server returns HTTP 500 and backend logs print 'Error: Not allowed by CORS' at server.ts:32. Without an Origin header (plain curl) the same endpoint returns 200. Likely root cause: dotenvx-injected FRONTEND_URL contains an invisible character or trailing whitespace (the .env is using @dotenvx/dotenvx encrypted-secrets format), so `allowedOrigins.indexOf(origin) === -1`. Result: the browser sees the Express default HTML 500 page, which the admin-login UI then shows as 'Unexpected token <, <!DOCTYPE ... is not valid JSON'.",
+        "priority": "CRITICAL"
+      }
+    ],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "Plan Trip submit", "issue": "POST /api/trip-requests fails (CORS 500). User cannot persist a lead from the browser.", "affected_selectors": ["[data-testid=\"plan-trip-submit\"]"]},
+      {"flow": "Admin login", "issue": "POST /api/admin/login fails (CORS 500); login form shows 'Unexpected token <' JSON parse error toast.", "affected_selectors": ["[data-testid=\"admin-login-submit\"]", "[data-testid=\"admin-login-error\"]"]},
+      {"flow": "Admin dashboard / leads / packages", "issue": "All admin pages are blocked because AdminShell calls /api/admin/verify which 500s, so user is redirected back to /admin/login. Cannot reach stat cards, leads table, or package CRUD.", "affected_selectors": ["[data-testid=\"admin-dashboard\"]", "[data-testid=\"admin-leads-page\"]", "[data-testid=\"admin-packages-page\"]"]}
+    ],
+    "design_issues": []
+  },
+  "test_results": {
+    "TEST_1_plan_trip_form_persists": "FAIL - CORS 500 on POST /api/trip-requests (browser only)",
+    "TEST_2_public_packages_empty_state": "PASS - 'Packages Coming Soon!' rendered",
+    "TEST_3_route_protection_admin": "PASS - /admin without token redirects to /admin/login (incidentally succeeds because /api/admin/verify also CORS-fails)",
+    "TEST_3b_route_protection_leads": "PASS - /admin/leads without token redirects to /admin/login",
+    "TEST_4_admin_login_dashboard": "FAIL - login POST returns HTML 500; UI shows JSON parse error",
+    "TEST_5_dashboard_stat_cards": "BLOCKED by Test 4",
+    "TEST_6_leads_view_and_status_update": "BLOCKED by Test 4",
+    "TEST_7_packages_crud_and_public_visibility": "BLOCKED by Test 4",
+    "TEST_8_admin_logout": "BLOCKED by Test 4"
+  },
+  "test_report_links": ["/app/test_reports/iteration_1.json", "/app/backend/tests/test_safarva_api.py"],
+  "action_items": [
+    "Fix CORS in /app/backend/src/server.ts. Recommended replacement: replace the origin function with a reflect-origin approach using a regex or origin:true, e.g.: `app.use(cors({ origin: (origin, cb) => cb(null, true), credentials: true }))` for preview env, OR build allowedOrigins by trimming whitespace and adding both with/without trailing slash AND a regex for *.preview.emergentagent.com.",
+    "Verify FRONTEND_URL is being injected correctly by dotenvx; consider hard-coding the preview origin into allowedOrigins or logging `JSON.stringify(process.env.FRONTEND_URL)` to inspect hidden characters.",
+    "After fix, the Plan Trip form, admin login, and full admin CRUD must be re-tested end-to-end."
+  ],
+  "critical_code_review_comments": [
+    "server.ts CORS: the function throws 'Not allowed by CORS' which Express converts to a 500 HTML response — should return cb(null, false) or send a JSON 403 to make the failure visible/debuggable instead of a generic 500.",
+    "AdminShell.tsx silently treats any non-ok /api/admin/verify response as 'invalid token' and logs the user out — this masks backend errors like CORS/500. Consider distinguishing 401 from 500.",
+    "Plan Trip page swallows non-JSON error bodies; add try/catch around res.json() with a fallback message to avoid 'Unexpected token <' user-facing strings.",
+    "Multiple Mongoose deprecation warnings in backend logs ('new option for findOneAndUpdate is deprecated') — switch to returnDocument:'after'.",
+    "tripRequest.controller.ts unauthenticated POST is fine, but server.ts should ensure /api/trip-requests POST is excluded from CORS strict checks if any preflight (OPTIONS) is sent."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "n/a (not retested; previous iteration_1 reported 22/22 via curl-only)", "frontend": "2/9 flows verified (public-packages empty state, route-protection redirects)"},
+  "test_credentials": "admin / Safarva@Admin2026 (from /app/memory/test_credentials.md). Verified valid via curl without Origin header.",
+  "seed_data_creation": "None (blocked).",
+  "retest_needed": true,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Once CORS is fixed, rerun the same 8 flows from this report. Use unique TEST_ prefixed payloads to keep DB clean. Key data-testids: plan-trip-submit, admin-username-input, admin-password-input, admin-login-submit, admin-dashboard, stat-total-leads, stat-new-leads, stat-packages, stat-destinations, admin-leads-page, view-lead-<id>, lead-status-select, admin-packages-page, new-package-button, pkg-name, pkg-slug, pkg-destination, pkg-description, pkg-duration, pkg-price, pkg-save-button, admin-logout-button. Backend curl-test (no Origin header) at /app/backend/tests/test_safarva_api.py still passes 22/22.",
+  "rca_of_the_issue": "RCA: Express cors middleware in /app/backend/src/server.ts uses a strict equality check (allowedOrigins.indexOf(origin)) against FRONTEND_URL from env. Reproduction: `curl -X POST -H 'Origin: https://sacred-journeys-in.preview.emergentagent.com' https://sacred-journeys-in.preview.emergentagent.com/api/admin/login` -> HTTP 500 with HTML body and backend log line 'Error: Not allowed by CORS at server.ts:32'. Removing the Origin header makes the same request return 200 JSON. Mitigation: replace the strict check with a permissive callback (origin: true) or include a regex for /\\.preview\\.emergentagent\\.com$/ and strip whitespace from FRONTEND_URL. Long-term: surface CORS denial as a 403 JSON, not a 500 HTML, and have AdminShell differentiate network/CORS errors from auth errors so the symptom is easier to diagnose."
+}

@@ -106,13 +106,13 @@ export const updatePackage = async (req: Request, res: Response): Promise<void> 
   }
 };
 
-// Admin: Delete (soft)
+// Admin: Delete (soft) - also clear the slug so it can be reused
 export const deletePackage = async (req: Request, res: Response): Promise<void> => {
   try {
     const { slug } = req.params;
     const pkg = await Package.findOneAndUpdate(
       { slug },
-      { $set: { isActive: false } },
+      { $set: { isActive: false, slug: `${slug}-deleted-${Date.now()}` } },
       { new: true }
     );
     if (!pkg) {
