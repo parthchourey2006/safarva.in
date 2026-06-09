@@ -1,0 +1,49 @@
+{
+  "summary": "Backend API: 22/22 pytest cases passed (admin auth, trip-requests CRUD + public POST + stats, package CRUD with auth). Frontend: CRITICAL blocker - Next.js 16 'allowedDevOrigins' is not configured, so the preview host is rejected for client-side hydration. Result: form onSubmit handlers never run, no API calls fire from the browser, admin login form falls back to default GET (URL gets '?' appended, no token stored, no redirect). Plan-trip submit also separately has a logic bug - handleSubmit only does a fake setTimeout and never POSTs to /api/trip-requests, even ignoring the hydration issue.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/packages", "issue": "Review request mentions destinationSlug='goa' for tests, but seed data only has 'north-goa' (no 'goa'). Used 'north-goa' for tests. Either seed 'goa' or update docs."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Next.js dev server (next.config.ts)", "issue": "Missing allowedDevOrigins for preview host. Frontend logs show: 'To allow this host in development, add it to allowedDevOrigins in next.config.js and restart the dev server' (host: sacred-journeys-in.cluster-2.preview.emergentcf.cloud). Consequence: client-side JS does not hydrate / Server Actions blocked across origin. All form interactions, button onClick handlers, fetch() calls and useRouter.push() are silently broken in the preview URL.", "selector": "global", "priority": "CRITICAL"},
+      {"component": "PlanTripPage /plan-trip", "issue": "handleSubmit is a fake setTimeout - it never calls fetch('/api/trip-requests'). The success screen shows but no data is persisted. Even after fixing the hydration issue, this still won't create a lead.", "selector": "[data-testid='plan-trip-submit']", "priority": "CRITICAL"},
+      {"component": "Public /packages page", "issue": "Page stays stuck on loading spinner (because the public packages fetch never resolves on the client due to no-hydration / cross-origin block). 'Packages Coming Soon!' empty state never renders. Will likely auto-resolve once allowedDevOrigins is fixed (backend GET /api/packages returns []).", "selector": "/packages content area", "priority": "HIGH"},
+      {"component": "Admin login /admin/login", "issue": "Clicking Sign In does not call /api/admin/login at all. The form submits as a default GET (URL becomes /admin/login?), no token saved, no redirect. Root cause = allowedDevOrigins (page is delivered server-rendered but JS handler never wires up).", "selector": "[data-testid='admin-login-submit']", "priority": "CRITICAL"}
+    ],
+    "integration_issues": [
+      {"flow": "Plan Trip -> Admin Leads", "issue": "Lead is never written to DB from the public form (handleSubmit is fake setTimeout). The admin leads table can therefore never show the submission flow end-to-end until the form is fixed.", "affected_selectors": ["[data-testid='plan-trip-submit']", "/admin/leads table"]}
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_safarva_api.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "1. (CRITICAL) Fix Next.js dev cross-origin: edit /app/frontend/next.config.ts to add: allowedDevOrigins: ['sacred-journeys-in.preview.emergentagent.com', 'sacred-journeys-in.cluster-2.preview.emergentcf.cloud', '*.preview.emergentagent.com', '*.preview.emergentcf.cloud']  and restart frontend (sudo supervisorctl restart frontend). Without this, NO frontend interaction works on the public URL.",
+    "2. (CRITICAL) Replace the fake setTimeout in /app/frontend/app/plan-trip/page.tsx::handleSubmit with an actual fetch(`${process.env.NEXT_PUBLIC_API_URL}/trip-requests`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) }) and toggle setSubmitted only on res.ok; surface server error in `error` state on failure.",
+    "3. Seed a 'goa' destination (slug='goa') so the documented package-creation example works as-is; or update the request to use 'north-goa'.",
+    "4. After (1) & (2), re-run the e2e: submit plan-trip -> verify lead appears in /admin/leads -> create package in /admin/packages -> verify /packages public page shows it."
+  ],
+  "critical_code_review_comments": [
+    "plan-trip handleSubmit is a stub (setTimeout only). This is a direct contradiction of the requirement 'Plan My Trip form persists to backend'.",
+    "Next.js 16 dev hosts must be whitelisted via allowedDevOrigins for the preview domain; missing config silently breaks every interactive page.",
+    "Admin token stored in localStorage; acceptable for the static-admin-token design but ensure XSS hardening on admin pages (no dangerouslySetInnerHTML with user data) - not audited in this run.",
+    "Package soft-delete sets isActive=false but does not free the unique slug - re-creating a deleted package with the same slug returns 400 'already exists'. Consider either suffixing on soft delete or allowing override.",
+    "tripRequest.controller validates required string fields by trimming, but numberOfTravelers is stringified before trim - if numeric 0/negative is sent it would still pass. Minor."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_safarva_api.py (new)",
+    "/app/test_reports/pytest/pytest_results.xml (generated)"
+  ],
+  "success_rate": {"backend": "100%", "frontend": "0% (blocked by allowedDevOrigins + fake handleSubmit)"},
+  "test_credentials": "admin / Safarva@Admin2026 (verified at backend - login returns 200 with token)",
+  "seed_data_creation": "Created+deleted 1 test trip request and 1 test package via API during backend tests. Status of created trip request was patched to 'contacted'. No seed data left dangling beyond the trip request (id captured in test session).",
+  "retest_needed": true,
+  "main_agent_can_self_test": false,
+  "context_for_next_testing_agent": "Backend is solid (22/22 pytest pass). The frontend testing is blocked by two root causes: (a) Next.js allowedDevOrigins missing for preview host - fix next.config.ts then restart frontend; (b) plan-trip handleSubmit is a stub - replace with real fetch. After fixes, re-run /app/backend/tests/test_safarva_api.py (regression) and Playwright on /plan-trip (submit -> success heading 'Trip Request Submitted!'), /admin/login (-> /admin), /admin/leads (verify the new lead row + status select), /admin/packages (new-package-button modal + pkg-save-button), /packages public listing (newly created pkg present).",
+  "rca of the issue": "Frontend failures all trace to Next.js 16's allowedDevOrigins guard rejecting the cross-origin preview host -> client JS / Server Action plumbing is partially disabled -> onSubmit handlers don't execute -> form falls back to native GET behaviour. Reproduction: open https://sacred-journeys-in.preview.emergentagent.com/admin/login, fill creds, click Sign In - URL becomes /admin/login? and localStorage has no token; backend logs show no /api/admin/login hit. Mitigation: add allowedDevOrigins entry in next.config.ts and restart frontend supervisor. Plan-trip success state has a second independent bug (fake setTimeout in handleSubmit) which must also be fixed for the end-to-end lead flow."
+}

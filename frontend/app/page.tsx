@@ -203,8 +203,8 @@ export default function Home() {
                   </Link>
                 </li>
                 <li>
-                  <Link href="/dashboard" className="text-gray-400 hover:text-teal-400 transition-colors">
-                    My Dashboard
+                  <Link href="/plan-trip" className="text-gray-400 hover:text-teal-400 transition-colors">
+                    Plan My Trip
                   </Link>
                 </li>
               </ul>

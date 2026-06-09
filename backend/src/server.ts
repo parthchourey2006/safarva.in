@@ -48,12 +48,16 @@ import authRoutes from './routes/auth.routes';
 import stateRoutes from './routes/state.routes';
 import destinationRoutes from './routes/destination.routes';
 import packageRoutes from './routes/package.routes';
+import tripRequestRoutes from './routes/tripRequest.routes';
+import adminRoutes from './routes/admin.routes';
 
 // Use routes
 app.use('/api/auth', authRoutes);
 app.use('/api/states', stateRoutes);
 app.use('/api/destinations', destinationRoutes);
 app.use('/api/packages', packageRoutes);
+app.use('/api/trip-requests', tripRequestRoutes);
+app.use('/api/admin', adminRoutes);
 
 // Start server
 app.listen(PORT, () => {

@@ -35,6 +35,7 @@ export default function PlanTripPage() {
   });
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
   const handleDestinationChange = (index: number, value: string) => {
     const newDestinations = [...formData.destinations];
@@ -367,7 +368,16 @@ export default function PlanTripPage() {
 
               {/* Submit Button */}
               <div className="pt-4">
+                {error && (
+                  <div
+                    data-testid="plan-trip-error"
+                    className="mb-4 px-4 py-3 bg-red-50 border border-red-200 text-red-700 rounded-lg"
+                  >
+                    {error}
+                  </div>
+                )}
                 <button
+                  data-testid="plan-trip-submit"
                   type="submit"
                   disabled={loading}
                   className="w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold py-4 rounded-lg text-lg transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed shadow-lg"
