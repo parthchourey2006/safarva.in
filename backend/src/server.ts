@@ -15,24 +15,37 @@ const PORT = process.env.PORT || 8001;
 connectDB();
 
 // Middleware
-const allowedOrigins = [
+const allowedOriginsExact = [
   process.env.FRONTEND_URL || 'https://sacred-journeys-in.preview.emergentagent.com',
   'http://localhost:3000',
-  'http://127.0.0.1:3000'
+  'http://127.0.0.1:3000',
+];
+const allowedOriginPatterns = [
+  /\.preview\.emergentagent\.com$/,
+  /\.preview\.emergentcf\.cloud$/,
 ];
 
 app.use(cors({
   origin: (origin, callback) => {
     // Allow requests with no origin (mobile apps, curl, Postman)
     if (!origin) return callback(null, true);
-    
-    if (allowedOrigins.indexOf(origin) !== -1) {
-      callback(null, true);
-    } else {
-      callback(new Error('Not allowed by CORS'));
+
+    const trimmed = origin.trim();
+    if (allowedOriginsExact.map((o) => o.trim()).includes(trimmed)) {
+      return callback(null, true);
     }
+    try {
+      const host = new URL(trimmed).hostname;
+      if (allowedOriginPatterns.some((re) => re.test(host))) {
+        return callback(null, true);
+      }
+    } catch {
+      // fall through
+    }
+    console.warn('CORS rejected origin:', JSON.stringify(origin));
+    return callback(null, false);
   },
-  credentials: true
+  credentials: true,
 }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));

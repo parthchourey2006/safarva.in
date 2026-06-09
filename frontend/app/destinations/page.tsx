@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
+import Logo from '../components/Logo';
 
 interface State {
   name: string;

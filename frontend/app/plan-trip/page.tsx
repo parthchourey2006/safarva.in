@@ -1,14 +1,16 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
+import Logo from '../components/Logo';
 
 interface TripFormData {
   name: string;
   mobile: string;
   email: string;
   destinations: string[];
-  travelDates: string;
+  travelStartDate: string;
+  travelEndDate: string;
   numberOfTravelers: string;
   budget: string;
   tripType: string;
@@ -18,20 +20,40 @@ interface TripFormData {
   specialRequirements: string;
 }
 
+const ALL_TRIP_TYPES = [
+  { value: 'family', label: 'Family Trip', minTravelers: 2 },
+  { value: 'friends', label: 'Friends Trip', minTravelers: 2 },
+  { value: 'couple', label: 'Couple Trip', minTravelers: 2, exact: 2 },
+  { value: 'solo', label: 'Solo Trip', exact: 1 },
+  { value: 'honeymoon', label: 'Honeymoon', exact: 2 },
+  { value: 'adventure', label: 'Adventure Trip', minTravelers: 1 },
+] as const;
+
+const TRANSPORTATION_OPTIONS = [
+  { value: 'flight', label: 'Flight' },
+  { value: 'train', label: 'Train' },
+  { value: 'cab', label: 'Private Cab' },
+  { value: 'bus', label: 'Bus' },
+  { value: 'mixed', label: 'Mixed Transportation' },
+];
+
+const today = () => new Date().toISOString().split('T')[0];
+
 export default function PlanTripPage() {
   const [formData, setFormData] = useState<TripFormData>({
     name: '',
     mobile: '',
     email: '',
     destinations: [''],
-    travelDates: '',
+    travelStartDate: '',
+    travelEndDate: '',
     numberOfTravelers: '',
     budget: '',
     tripType: '',
     hotelPreference: '',
     transportation: '',
     meal: '',
-    specialRequirements: ''
+    specialRequirements: '',
   });
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -54,23 +76,102 @@ export default function PlanTripPage() {
     }
   };
 
+  // Filter trip types based on selected number of travellers
+  const availableTripTypes = useMemo(() => {
+    const n = parseInt(formData.numberOfTravelers || '0', 10);
+    if (!n) return ALL_TRIP_TYPES;
+    return ALL_TRIP_TYPES.filter((t) => {
+      if ('exact' in t && t.exact !== undefined && n !== t.exact) return false;
+      if ('minTravelers' in t && t.minTravelers !== undefined && n < t.minTravelers) return false;
+      return true;
+    });
+  }, [formData.numberOfTravelers]);
+
+  // Reset tripType if it becomes invalid after changing traveller count
+  const handleTravelersChange = (value: string) => {
+    const n = parseInt(value || '0', 10);
+    let nextTripType = formData.tripType;
+    if (n && nextTripType) {
+      const stillValid = ALL_TRIP_TYPES.find((t) => t.value === nextTripType);
+      if (stillValid) {
+        if ('exact' in stillValid && stillValid.exact !== undefined && n !== stillValid.exact) {
+          nextTripType = '';
+        } else if (
+          'minTravelers' in stillValid &&
+          stillValid.minTravelers !== undefined &&
+          n < stillValid.minTravelers
+        ) {
+          nextTripType = '';
+        }
+      }
+    }
+    setFormData({ ...formData, numberOfTravelers: value, tripType: nextTripType });
+  };
+
+  const formatDateLabel = (iso: string) => {
+    if (!iso) return '';
+    const d = new Date(iso);
+    return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+  };
+
+  const travelDatesLabel = useMemo(() => {
+    if (!formData.travelStartDate) return '';
+    if (!formData.travelEndDate) return formatDateLabel(formData.travelStartDate);
+    return `${formatDateLabel(formData.travelStartDate)} → ${formatDateLabel(formData.travelEndDate)}`;
+  }, [formData.travelStartDate, formData.travelEndDate]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError('');
 
+    // Only first destination is required
+    const firstDestination = (formData.destinations[0] || '').trim();
+    if (!firstDestination) {
+      setError('Please enter at least one destination.');
+      setLoading(false);
+      return;
+    }
+    if (!formData.travelStartDate || !formData.travelEndDate) {
+      setError('Please select both start and end travel dates.');
+      setLoading(false);
+      return;
+    }
+    if (new Date(formData.travelEndDate) < new Date(formData.travelStartDate)) {
+      setError('End date cannot be before start date.');
+      setLoading(false);
+      return;
+    }
+
     try {
       const apiUrl = process.env.NEXT_PUBLIC_API_URL;
+      const cleanDestinations = formData.destinations
+        .map((d) => d.trim())
+        .filter((d) => d.length > 0);
+
+      const payload = {
+        name: formData.name,
+        mobile: formData.mobile,
+        email: formData.email,
+        destinations: cleanDestinations,
+        travelDates: `${formatDateLabel(formData.travelStartDate)} → ${formatDateLabel(formData.travelEndDate)}`,
+        numberOfTravelers: formData.numberOfTravelers,
+        budget: formData.budget,
+        tripType: formData.tripType,
+        hotelPreference: formData.hotelPreference,
+        transportation: formData.transportation,
+        meal: formData.meal,
+        specialRequirements: formData.specialRequirements,
+      };
+
       const res = await fetch(`${apiUrl}/trip-requests`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(payload),
       });
 
       const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Failed to submit trip request');
-      }
+      if (!res.ok) throw new Error(data.error || 'Failed to submit trip request');
 
       setSubmitted(true);
     } catch (err) {
@@ -85,22 +186,18 @@ export default function PlanTripPage() {
       <div className="min-h-screen bg-gray-50">
         <header className="bg-white shadow-sm">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-            <Link href="/" className="text-2xl font-bold bg-gradient-to-r from-teal-600 to-blue-600 bg-clip-text text-transparent">
-              Safarva
-            </Link>
+            <Logo />
           </div>
         </header>
 
         <div className="max-w-2xl mx-auto px-4 py-20 text-center">
-          <div className="bg-white rounded-2xl shadow-xl p-12">
+          <div className="bg-white rounded-2xl shadow-xl p-12" data-testid="plan-trip-success">
             <div className="text-6xl mb-6">🎉</div>
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">
-              Trip Request Submitted!
-            </h2>
+            <h2 className="text-3xl font-bold text-gray-900 mb-4">Trip Request Submitted!</h2>
             <p className="text-xl text-gray-600 mb-8">
-              Thank you! Our travel experts will contact you within 24 hours to plan your perfect trip.
+              Thank you! Our team will contact you shortly to plan your perfect trip.
             </p>
-            <div className="flex gap-4 justify-center">
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link
                 href="/"
                 className="bg-teal-600 hover:bg-teal-700 text-white px-8 py-3 rounded-lg font-semibold transition-colors"
@@ -125,9 +222,7 @@ export default function PlanTripPage() {
       {/* Header */}
       <header className="bg-white shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <Link href="/" className="text-2xl font-bold bg-gradient-to-r from-teal-600 to-blue-600 bg-clip-text text-transparent">
-            Safarva
-          </Link>
+          <Logo />
         </div>
       </header>
 
@@ -137,7 +232,9 @@ export default function PlanTripPage() {
           <div className="bg-white rounded-2xl shadow-xl p-8">
             <div className="text-center mb-8">
               <h1 className="text-3xl font-bold text-gray-900 mb-2">Plan Your Dream Trip</h1>
-              <p className="text-gray-600">Fill in your details and we'll create the perfect itinerary for you</p>
+              <p className="text-gray-600">
+                Fill in your details and we&apos;ll create the perfect itinerary for you
+              </p>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-8">
@@ -148,10 +245,9 @@ export default function PlanTripPage() {
                 </h2>
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Name *
-                    </label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Name *</label>
                     <input
+                      data-testid="pt-name"
                       type="text"
                       required
                       value={formData.name}
@@ -160,13 +256,11 @@ export default function PlanTripPage() {
                       placeholder="Enter your full name"
                     />
                   </div>
-
                   <div className="grid md:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Mobile No. *
-                      </label>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">Mobile No. *</label>
                       <input
+                        data-testid="pt-mobile"
                         type="tel"
                         required
                         value={formData.mobile}
@@ -176,10 +270,9 @@ export default function PlanTripPage() {
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Email *
-                      </label>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">Email *</label>
                       <input
+                        data-testid="pt-email"
                         type="email"
                         required
                         value={formData.email}
@@ -200,21 +293,27 @@ export default function PlanTripPage() {
                 <div className="space-y-4">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Destination(s) *
+                      Destination(s) <span className="text-gray-500 text-xs">(at least 1 required)</span>
                     </label>
                     <div className="space-y-3">
                       {formData.destinations.map((destination, index) => (
                         <div key={index} className="flex gap-2">
                           <input
+                            data-testid={`pt-destination-${index}`}
                             type="text"
-                            required
+                            required={index === 0}
                             value={destination}
                             onChange={(e) => handleDestinationChange(index, e.target.value)}
                             className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                            placeholder={`Destination ${index + 1} (e.g., Manali, Goa, Jaipur)`}
+                            placeholder={
+                              index === 0
+                                ? 'Primary destination (e.g., Manali) *'
+                                : `Additional destination ${index + 1} (optional)`
+                            }
                           />
                           {index === formData.destinations.length - 1 ? (
                             <button
+                              data-testid="pt-add-destination"
                               type="button"
                               onClick={addDestination}
                               className="px-6 py-3 bg-green-500 hover:bg-green-600 text-white font-semibold rounded-lg transition-colors flex items-center gap-2"
@@ -224,6 +323,7 @@ export default function PlanTripPage() {
                             </button>
                           ) : (
                             <button
+                              data-testid={`pt-remove-destination-${index}`}
                               type="button"
                               onClick={() => removeDestination(index)}
                               className="px-4 py-3 bg-red-500 hover:bg-red-600 text-white font-semibold rounded-lg transition-colors"
@@ -236,48 +336,78 @@ export default function PlanTripPage() {
                     </div>
                   </div>
 
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Travel Dates *
+                    </label>
+                    <div className="grid md:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs text-gray-500 mb-1">Start date</label>
+                        <input
+                          data-testid="pt-start-date"
+                          type="date"
+                          required
+                          min={today()}
+                          value={formData.travelStartDate}
+                          onChange={(e) => {
+                            const next = { ...formData, travelStartDate: e.target.value };
+                            if (
+                              next.travelEndDate &&
+                              new Date(next.travelEndDate) < new Date(e.target.value)
+                            ) {
+                              next.travelEndDate = '';
+                            }
+                            setFormData(next);
+                          }}
+                          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs text-gray-500 mb-1">End date</label>
+                        <input
+                          data-testid="pt-end-date"
+                          type="date"
+                          required
+                          min={formData.travelStartDate || today()}
+                          value={formData.travelEndDate}
+                          onChange={(e) => setFormData({ ...formData, travelEndDate: e.target.value })}
+                          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                        />
+                      </div>
+                    </div>
+                    {travelDatesLabel && (
+                      <p className="mt-2 text-sm text-teal-600" data-testid="pt-dates-summary">
+                        Selected: {travelDatesLabel}
+                      </p>
+                    )}
+                  </div>
+
                   <div className="grid md:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Travel Dates *
-                      </label>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">No. of Travellers *</label>
                       <input
-                        type="text"
-                        required
-                        value={formData.travelDates}
-                        onChange={(e) => setFormData({ ...formData, travelDates: e.target.value })}
-                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                        placeholder="e.g., 15-20 Dec 2024"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        No. of Travellers *
-                      </label>
-                      <input
+                        data-testid="pt-travelers"
                         type="number"
                         required
                         min="1"
                         value={formData.numberOfTravelers}
-                        onChange={(e) => setFormData({ ...formData, numberOfTravelers: e.target.value })}
+                        onChange={(e) => handleTravelersChange(e.target.value)}
                         className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
                         placeholder="2"
                       />
                     </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Budget (per person) *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={formData.budget}
-                      onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                      placeholder="e.g., ₹25,000"
-                    />
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">Budget (per person) *</label>
+                      <input
+                        data-testid="pt-budget"
+                        type="text"
+                        required
+                        value={formData.budget}
+                        onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
+                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                        placeholder="e.g., ₹25,000"
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
@@ -290,29 +420,34 @@ export default function PlanTripPage() {
                 <div className="space-y-4">
                   <div className="grid md:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Trip Type *
-                      </label>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">Trip Type *</label>
                       <select
+                        data-testid="pt-trip-type"
                         required
                         value={formData.tripType}
                         onChange={(e) => setFormData({ ...formData, tripType: e.target.value })}
                         className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
                       >
-                        <option value="">Select trip type</option>
-                        <option value="family">Family Trip</option>
-                        <option value="friends">Friends Trip</option>
-                        <option value="couple">Couple Trip</option>
-                        <option value="solo">Solo Trip</option>
-                        <option value="honeymoon">Honeymoon</option>
-                        <option value="adventure">Adventure Trip</option>
+                        <option value="">
+                          {formData.numberOfTravelers
+                            ? 'Select trip type'
+                            : 'Enter travellers first'}
+                        </option>
+                        {availableTripTypes.map((t) => (
+                          <option key={t.value} value={t.value}>{t.label}</option>
+                        ))}
                       </select>
+                      {formData.numberOfTravelers === '1' && (
+                        <p className="mt-1 text-xs text-gray-500">Solo trip option shown for 1 traveller.</p>
+                      )}
+                      {formData.numberOfTravelers === '2' && (
+                        <p className="mt-1 text-xs text-gray-500">Honeymoon &amp; couple available for 2 travellers.</p>
+                      )}
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Hotel Preference *
-                      </label>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">Hotel Preference *</label>
                       <select
+                        data-testid="pt-hotel"
                         required
                         value={formData.hotelPreference}
                         onChange={(e) => setFormData({ ...formData, hotelPreference: e.target.value })}
@@ -330,28 +465,24 @@ export default function PlanTripPage() {
 
                   <div className="grid md:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Transportation *
-                      </label>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">Transportation *</label>
                       <select
+                        data-testid="pt-transport"
                         required
                         value={formData.transportation}
                         onChange={(e) => setFormData({ ...formData, transportation: e.target.value })}
                         className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
                       >
                         <option value="">Select transportation</option>
-                        <option value="flight">Flight</option>
-                        <option value="train">Train</option>
-                        <option value="cab">Private Cab</option>
-                        <option value="bus">Bus</option>
-                        <option value="self-drive">Self Drive</option>
+                        {TRANSPORTATION_OPTIONS.map((t) => (
+                          <option key={t.value} value={t.value}>{t.label}</option>
+                        ))}
                       </select>
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Meal Preference *
-                      </label>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">Meal Preference *</label>
                       <select
+                        data-testid="pt-meal"
                         required
                         value={formData.meal}
                         onChange={(e) => setFormData({ ...formData, meal: e.target.value })}
@@ -372,12 +503,13 @@ export default function PlanTripPage() {
                       Special Requirements (Optional)
                     </label>
                     <textarea
+                      data-testid="pt-special"
                       rows={4}
                       value={formData.specialRequirements}
                       onChange={(e) => setFormData({ ...formData, specialRequirements: e.target.value })}
                       className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
                       placeholder="Any special requests, dietary requirements, accessibility needs, or specific activities you'd like to include..."
-                    ></textarea>
+                    />
                   </div>
                 </div>
               </div>
@@ -401,7 +533,7 @@ export default function PlanTripPage() {
                   {loading ? 'Submitting...' : 'Submit Trip Request'}
                 </button>
                 <p className="text-sm text-gray-500 text-center mt-4">
-                  Our travel experts will review your request and contact you within 24 hours
+                  Our team will contact you shortly after reviewing your request.
                 </p>
               </div>
             </form>

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Logo from './components/Logo';
 
 export default function Home() {
   return (
@@ -7,11 +8,7 @@ export default function Home() {
       <header className="fixed top-0 left-0 right-0 bg-white/95 backdrop-blur-md shadow-sm z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
-            <div className="flex items-center space-x-2">
-              <span className="text-2xl font-bold bg-gradient-to-r from-teal-600 to-blue-600 bg-clip-text text-transparent">
-                Safarva
-              </span>
-            </div>
+            <Logo size="md" />
             
             <nav className="hidden md:flex items-center space-x-8">
               <Link href="/" className="text-gray-700 hover:text-teal-600 transition-colors">
@@ -158,9 +155,13 @@ export default function Home() {
           <div className="grid md:grid-cols-4 gap-8 mb-8">
             {/* About Section */}
             <div>
-              <h3 className="text-2xl font-bold bg-gradient-to-r from-teal-400 to-blue-400 bg-clip-text text-transparent mb-4">
-                Safarva
-              </h3>
+              <div className="mb-4">
+                <img
+                  src="https://customer-assets.emergentagent.com/job_sacred-journeys-in/artifacts/lm8fgdot_Gemini_Generated_Image_xwe45hxwe45hxwe4.png"
+                  alt="Safarva"
+                  className="h-12 w-auto object-contain bg-white/95 rounded-md px-2 py-1 inline-block"
+                />
+              </div>
               <p className="text-gray-400 mb-4">
                 Your trusted travel partner for unforgettable journeys across India. Customized packages, verified partners, and 24x7 support.
               </p>

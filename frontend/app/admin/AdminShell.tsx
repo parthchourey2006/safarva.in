@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
+import { LOGO_URL } from '../components/Logo';
 
 interface AdminLayoutProps {
   children: React.ReactNode;
@@ -57,11 +58,11 @@ export default function AdminShell({ children }: AdminLayoutProps) {
       {/* Sidebar */}
       <aside className="w-64 bg-gradient-to-b from-gray-900 to-slate-900 text-white flex flex-col">
         <div className="p-6 border-b border-white/10">
-          <Link
-            href="/admin"
-            className="text-2xl font-bold bg-gradient-to-r from-teal-400 to-blue-400 bg-clip-text text-transparent"
-          >
-            Safarva Admin
+          <Link href="/admin" className="block">
+            <span className="inline-flex items-center bg-white/95 rounded-md px-2 py-1.5">
+              <img src={LOGO_URL} alt="Safarva" className="h-8 w-auto object-contain" />
+            </span>
+            <p className="text-xs text-gray-500 mt-2 tracking-widest uppercase">Admin Console</p>
           </Link>
         </div>
         <nav className="flex-1 p-4 space-y-1">
