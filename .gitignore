@@ -91,3 +91,9 @@ frontend/.next/dev/cache/turbopack/411c455d/00001588.sst
 frontend/.next/dev/cache/turbopack/411c455d/00001590.sst
 frontend/.next/dev/cache/turbopack/411c455d/00001711.sst
 frontend/.next/dev/cache/turbopack/411c455d/00001709.sst
+.env
+.env.*
+*.env
+credentials.json
+*.key
+.credentials
